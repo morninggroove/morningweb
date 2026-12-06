@@ -25,6 +25,8 @@ const widths = [
   ["tablet", 768, 1024],
   ["desktop", 1440, 900],
 ];
+const FONT_USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
 const out = path.resolve("tests/golden");
 const file = pathToFileURL(path.resolve("legacy/index.html")).href;
 
@@ -33,6 +35,13 @@ const browser = await chromium.launch();
 for (const [name, width, height] of widths) {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
   const page = await ctx.newPage();
+  // Same font files next/font bundles (see tests/helpers.ts).
+  await page.route("https://fonts.googleapis.com/**", async (route) => {
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "user-agent": FONT_USER_AGENT },
+    });
+    await route.fulfill({ response });
+  });
   for (const p of pages) {
     await page.goto(`${file}#${p}`);
     await page.addStyleTag({ content: ".lgt{display:none!important}" });
