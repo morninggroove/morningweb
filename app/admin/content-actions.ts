@@ -12,6 +12,7 @@ import {
 } from "@/lib/admin/sections";
 import { fromLocalInput, parseDuration, slugify } from "@/lib/admin/time";
 import type { FormState } from "@/lib/forms/options";
+import { reportError } from "@/lib/report";
 
 // Saving content from the admin. Everything runs as the signed-in editor, so the database's own
 // rules (RLS) apply on top of the editor check here.
@@ -147,7 +148,7 @@ function dbMessage(error: { code?: string; message: string }): string {
     if (error.message.includes("end_after_start")) return "The end must be after the start.";
     return "Some values are not allowed. Check the fields and try again.";
   }
-  console.error("Admin save failed:", error.code, error.message); // details stay in the server log
+  reportError("Admin save failed", error); // details stay in the server log and Sentry
   return "Could not save. Try again; if it keeps failing, contact the site developer.";
 }
 

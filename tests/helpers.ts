@@ -30,7 +30,23 @@ export async function openLegacy(page: Page, hash: string) {
   await routeFontsLikeNextFont(page);
   await page.goto(`${legacyFile}#${hash}`);
   await page.addStyleTag({ content: `.lgt{display:none!important}${SAME_TEXT_RENDERING}` });
+  await addLegalLinks(page);
   await page.evaluate(() => document.fonts.ready);
+}
+
+// The site's footer adds Privacy / Terms / Shipping links (the prototype had no such pages).
+async function addLegalLinks(page: Page) {
+  await page.evaluate(() => {
+    const row = document.getElementById("fs");
+    if (!row || row.querySelector("[data-legal]")) return;
+    for (const label of ["Privacy", "Terms", "Shipping & returns"]) {
+      const a = document.createElement("a");
+      a.href = "#";
+      a.dataset.legal = "";
+      a.textContent = label;
+      row.append(a);
+    }
+  });
 }
 
 export async function openNew(page: Page, route: string) {
@@ -73,6 +89,7 @@ export async function openLegacySeeded(page: Page, hash: string) {
     });
     w.render();
   });
+  await addLegalLinks(page);
   await page.addStyleTag({ content: ".note{display:none!important}" });
   await page.evaluate(() => document.fonts.ready);
 }

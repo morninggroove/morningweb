@@ -18,6 +18,9 @@ const PAGES = [
   "/merch/logo-tee",
   "/cart",
   "/checkout",
+  "/privacy",
+  "/terms",
+  "/shipping-returns",
 ];
 
 // Pages may still be cached from an earlier run: refresh them from the current database, then

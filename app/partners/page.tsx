@@ -2,10 +2,16 @@ import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { t } from "@/content/copy";
+import { pageMeta } from "@/lib/seo";
 import { getPartners } from "@/lib/content";
 import { safeUrl } from "@/lib/site";
 
-export const metadata: Metadata = { title: t("partners") };
+export const metadata: Metadata = pageMeta({
+  title: t("partners"),
+  description:
+    "Venues, brands and festivals Morning Groove works with, and how to become a partner.",
+  path: "/partners",
+});
 
 const OFFERS = ["o1", "o2", "o3", "o4", "o5", "o6"] as const;
 

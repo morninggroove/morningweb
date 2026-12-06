@@ -2,9 +2,14 @@ import type { Metadata } from "next";
 import { Headline } from "@/components/content/Headline";
 import { MerchList } from "@/components/shop/MerchList";
 import { t } from "@/content/copy";
+import { pageMeta } from "@/lib/seo";
 import { getCatalog } from "@/lib/content";
 
-export const metadata: Metadata = { title: t("merch") };
+export const metadata: Metadata = pageMeta({
+  title: t("merch"),
+  description: t("merch_intro"),
+  path: "/merch",
+});
 
 export default async function MerchPage() {
   return (

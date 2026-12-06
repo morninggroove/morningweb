@@ -4,6 +4,12 @@ import { getSettings } from "@/lib/content";
 import { NAV } from "@/lib/nav";
 import { SocialLink } from "./SocialLink";
 
+export const LEGAL_LINKS = [
+  ["/privacy", "Privacy"],
+  ["/terms", "Terms"],
+  ["/shipping-returns", "Shipping & returns"],
+] as const;
+
 export async function Footer() {
   const settings = await getSettings();
   return (
@@ -29,6 +35,11 @@ export async function Footer() {
             <SocialLink name="YouTube" url={settings.youtube} />
             {settings.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
             <Link href="/partners">{t("partn")}</Link>
+            {LEGAL_LINKS.map(([href, label]) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>

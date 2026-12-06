@@ -12,6 +12,7 @@ import { bookingSchema, contactSchema, fieldErrors, newsletterSchema } from "@/l
 import { fail, guard, readForm, sendWithConfirmation } from "@/lib/forms/submit";
 import { adminClient } from "@/lib/supabase/admin";
 import { publicClient } from "@/lib/supabase/public";
+import { reportError } from "@/lib/report";
 
 // Public form submissions. Every action: validate → spam check → rate limit → save → email.
 // Saving uses the secret key (visitors have no write access), only after all checks pass.
@@ -27,7 +28,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   const m = parsed.data;
   const { error } = await adminClient().from("messages").insert(m);
   if (error) {
-    console.error("Saving contact message failed", error.message);
+    reportError("Saving contact message failed", error);
     return fail("b_err", values);
   }
   const purposeLabel = t(PURPOSES.find(([v]) => v === m.purpose)![1]);
@@ -50,7 +51,7 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
     .from("subscribers")
     .upsert({ email }, { onConflict: "email", ignoreDuplicates: true });
   if (error) {
-    console.error("Saving subscriber failed", error.message);
+    reportError("Saving subscriber failed", error);
     return fail("b_err", values);
   }
   const { data: sub } = await db
@@ -74,7 +75,9 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
     // already subscribed (the form must not reveal who is on the list).
     after(async () => {
       if (await allowMailTo(email)) {
-        await sendMail(confirmSubscriptionEmail(email, link)).catch((e) => console.error(e));
+        await sendMail(confirmSubscriptionEmail(email, link)).catch((e) =>
+          reportError("Newsletter confirmation email failed", e),
+        );
       }
     });
   }
@@ -124,7 +127,7 @@ export async function submitBooking(_prev: FormState, formData: FormData): Promi
       info: b.info,
     });
   if (error) {
-    console.error("Saving booking failed", error.message);
+    reportError("Saving booking failed", error);
     return fail("b_err", values);
   }
   const rows: [string, string][] = [
@@ -158,7 +161,7 @@ export async function confirmSubscription(
     .is("confirmed_at", null)
     .select("id");
   if (error) {
-    console.error("Confirming subscription failed", error.message);
+    reportError("Confirming subscription failed", error);
     return { ok: false, message: t("b_err") };
   }
   return data.length

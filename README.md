@@ -31,6 +31,13 @@ checks stock and prices, reserves the items and numbers the order (`MG-1001`); t
 customer get an email. Editors confirm, mark paid, fulfil or cancel orders in Admin → Orders
 (cancelling puts the items back in stock) and can download them as CSV.
 
+**Phase 7 (SEO, performance, accessibility) done:** page titles, descriptions, canonical links and
+share previews (Open Graph / X) on every page, a default share image (`npm run og` regenerates
+`public/og.png`), `sitemap.xml`, `robots.txt`, structured data for events, artists, stories and
+products. Privacy, Terms and Shipping & returns pages. Automated accessibility checks (axe) on every
+page, a skip link, Lighthouse in CI (mobile, ≥ 90). Content-Security-Policy, Vercel Web Analytics
+and Speed Insights (cookieless), and Sentry error reports when `NEXT_PUBLIC_SENTRY_DSN` is set.
+
 ## Run locally
 
 Requires Node 22 or newer and Docker (for the local database).

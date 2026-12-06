@@ -3,8 +3,13 @@ import { Suspense } from "react";
 import { PageShell } from "@/components/PageShell";
 import { ConfirmSubscription } from "@/components/forms/ConfirmSubscription";
 import { t } from "@/content/copy";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = { title: t("sub_h"), robots: { index: false } };
+export const metadata: Metadata = pageMeta({
+  title: t("sub_h"),
+  path: "/newsletter/confirm",
+  noindex: true,
+});
 
 async function Confirm({
   searchParams,

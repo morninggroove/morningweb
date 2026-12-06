@@ -16,6 +16,8 @@ export type EventItem = {
   slug: string;
   title: string;
   date: string | null; // as the prototype shows it: "2026-08-15 · 20:00", null = TBA
+  startsAt: string | null; // ISO, for search engines
+  endsAt: string | null;
   venue: string;
   venueUrl: string;
   lineup: LineupArtist[];
@@ -112,13 +114,14 @@ type Media = { path: string } | null;
 // ───────── events ─────────
 
 const EVENT_COLUMNS =
-  "slug, title, starts_at, venue, venue_url, phase, ticket_url, video_url, description, created_at," +
+  "slug, title, starts_at, ends_at, venue, venue_url, phase, ticket_url, video_url, description, created_at," +
   " poster:media!events_poster_id_fkey(path), event_artists(position, artists(slug, name))";
 
 type EventRow = {
   slug: string;
   title: string;
   starts_at: string | null;
+  ends_at: string | null;
   venue: string;
   venue_url: string | null;
   phase: string;
@@ -135,6 +138,8 @@ function toEvent(row: EventRow): EventItem {
     slug: row.slug,
     title: row.title,
     date: formatEventDate(row.starts_at),
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
     venue: row.venue,
     venueUrl: row.venue_url ?? "",
     lineup: [...row.event_artists]

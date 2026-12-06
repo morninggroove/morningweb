@@ -1,5 +1,6 @@
 import "server-only";
 import { config, isTurnstileTestSecret } from "../config";
+import { reportError } from "@/lib/report";
 
 // Server-side check of the Cloudflare Turnstile token sent with every public form. The token must
 // have been issued for this site's hostname and for this form (`action`), so tokens minted with
@@ -21,7 +22,7 @@ export async function verifyHuman(token: string, ip: string, action: string): Pr
     if (isTurnstileTestSecret(secret)) return true;
     return data.hostname === new URL(config.siteUrl()).hostname && data.action === action;
   } catch (error) {
-    console.error("Turnstile verification failed", error);
+    reportError("Turnstile verification failed", error);
     return false;
   }
 }

@@ -10,6 +10,7 @@ import { checkoutSchema, fieldErrors } from "@/lib/forms/schemas";
 import { fail, guard, readForm, sendWithConfirmation } from "@/lib/forms/submit";
 import { adminClient } from "@/lib/supabase/admin";
 import { refreshTags } from "@/lib/admin/refresh";
+import { reportError } from "@/lib/report";
 
 const FIELDS = ["name", "email", "phone", "address", "city", "country"];
 
@@ -40,7 +41,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
     }
     if (error.code === "P0003") return fail("ck_many", values);
     if (error.code === "P0001" || error.code === "22023") return fail("ck_unavail", values);
-    console.error("Placing order failed", error.message);
+    reportError("Placing order failed", error);
     return fail("b_err", values);
   }
   const order = data[0];
@@ -71,7 +72,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
     await sendWithConfirmation(team, confirmation);
   } catch (e) {
     // The order is saved and visible in the admin; a mail outage must not make it look failed.
-    console.error("Order emails failed", e);
+    reportError("Order emails failed", e);
   }
   return { ok: true, message: t("ck_ok").replace("{n}", ref) };
 }

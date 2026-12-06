@@ -26,7 +26,7 @@ export default defineConfig({
     { name: "refresh", testMatch: /refresh\.setup\.ts/ },
     {
       name: "site",
-      testMatch: /(shell|pages|shop|navigation|ip)\.spec\.ts/,
+      testMatch: /(shell|pages|shop|navigation|ip|a11y)\.spec\.ts/,
       dependencies: ["refresh"],
     },
     { name: "changes-data", testMatch: /(forms|admin|checkout)\.spec\.ts/, dependencies: ["site"] },
