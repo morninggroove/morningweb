@@ -62,7 +62,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
 ## 4. Vercel (hosting)
 
-1. vercel.com → Add New → Project → import the GitHub repository `morninggroove/morningweb`. Framework Next.js; keep the default build settings. The team must be on the **Pro** plan (the shop is commercial; Hobby is for non-commercial sites and runs cron jobs only once a day).
+1. vercel.com → Add New → Project → import the GitHub repository `morninggroove/morningweb`. Framework Next.js; keep the default build settings. The team is on the free **Hobby** plan (team decision): the cron job runs once a day, which Hobby allows. Note that Vercel's terms reserve Hobby for non-commercial use; if Vercel asks, or the shop grows, upgrade the team to Pro ($20/month) and nothing else changes.
 2. **Settings → Environment Variables**, environment **Production**:
 
    | Variable                               | Value                                        |
@@ -83,7 +83,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
 3. **Settings → Analytics**: enable Web Analytics and Speed Insights.
 4. **Deploy.** The build first runs `scripts/check-env.mjs`, which **stops a production deploy** if a variable above is missing or still a test value; the build log lists what to fix.
-5. Check: Settings → Cron Jobs lists `/api/revalidate` every 10 minutes; Settings → Functions shows region Dublin (`dub1`), next to the database in Ireland.
+5. Check: Settings → Cron Jobs lists `/api/revalidate` daily at 04:00 UTC (08:00 Tbilisi); Settings → Functions shows region Dublin (`dub1`), next to the database in Ireland.
 
 ## 5. Domain (Cloudflare → Vercel)
 
