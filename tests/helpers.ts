@@ -1,6 +1,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Page } from "@playwright/test";
+import { copy } from "../content/copy";
 
 export const WIDTHS = [
   { name: "mobile", width: 375, height: 812 },
@@ -65,7 +66,13 @@ const SAME_TEXT_RENDERING = "*{-webkit-font-smoothing:antialiased!important}";
 // notes are hidden (the real site shows real or no content instead).
 export async function openLegacySeeded(page: Page, hash: string) {
   await openLegacy(page, hash);
-  await page.evaluate(() => {
+  const texts = {
+    b_note: copy.b_note,
+    merch_intro: copy.merch_intro,
+    demop: copy.demop,
+    ck_note: copy.ck_note,
+  };
+  await page.evaluate((texts) => {
     type Legacy = {
       DEMO: { events: { date?: string }[]; music: { youtube?: string }[] };
       render: () => void;
@@ -77,18 +84,10 @@ export async function openLegacySeeded(page: Page, hash: string) {
     (w as unknown as { fd: (s: string) => string }).fd = (s) =>
       String(s || "TBA").replace(/T(?=\d\d:)/, " · ");
     w.DEMO.music.forEach((m) => (m.youtube = "https://www.youtube.com/"));
-    // The prototype's booking note described itself as a prototype; the site has the real note.
-    // Prototype notes rewritten for the real shop (no "demo items" / "prototype" wording).
-    Object.assign((w as unknown as { T: { en: Record<string, string> } }).T.en, {
-      b_note: "We reply to every inquiry by email.",
-      merch_intro:
-        "Official Morning Groove merchandise. Order online, and we confirm payment and delivery with you by email.",
-      demop: "Payment and delivery are arranged by email after you order.",
-      ck_note:
-        "No payment is taken online. After your order request we email you to confirm availability, payment and delivery.",
-    });
+    // Prototype notes rewritten for the real site (no "demo items" / "prototype" wording).
+    Object.assign((w as unknown as { T: { en: Record<string, string> } }).T.en, texts);
     w.render();
-  });
+  }, texts);
   await addLegalLinks(page);
   await page.addStyleTag({ content: ".note{display:none!important}" });
   await page.evaluate(() => document.fonts.ready);

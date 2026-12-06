@@ -1,4 +1,5 @@
 import "server-only";
+import { SHOP_TERMS, TRADER, traderLine } from "@/content/legal";
 import type { Mail } from "./mail";
 
 // Plain, on-brand transactional emails. All user input is escaped in the HTML version.
@@ -63,6 +64,7 @@ export function contactEmails(
     // Fixed text only: the sender's address isn't verified, so nothing they typed is sent to it.
     {
       to: m.email,
+      replyTo: to,
       subject: "We received your message",
       text: "Thank you for writing to Morning Groove. We will reply by email.",
       html: layout(
@@ -89,6 +91,7 @@ export function bookingEmails(
     // Fixed text only, as above.
     {
       to: who.email,
+      replyTo: to,
       subject: "We received your booking inquiry",
       text: "Thank you for your inquiry. The Morning Groove team will reply by email.",
       html: layout(
@@ -99,9 +102,10 @@ export function bookingEmails(
   ];
 }
 
-export function confirmSubscriptionEmail(email: string, link: string): Mail {
+export function confirmSubscriptionEmail(email: string, link: string, replyTo: string): Mail {
   return {
     to: email,
+    replyTo,
     subject: "Confirm your Morning Groove subscription",
     text: `Please confirm that you want to receive the Morning Groove newsletter:\n${link}\n\nIf you did not sign up, ignore this email.`,
     html: layout(
@@ -124,7 +128,7 @@ const orderTable = (lines: OrderLine[], total: string): [string, string][] => [
 ];
 
 export function orderEmails(
-  order: { ref: string; total: string; lines: OrderLine[] },
+  order: { ref: string; total: string; lines: OrderLine[]; siteUrl: string },
   customer: {
     name: string;
     email: string;
@@ -144,7 +148,17 @@ export function orderEmails(
     ["Country", customer.country],
   ];
   const items = orderTable(order.lines, order.total);
-  const intro = `We received your order request ${order.ref}. No payment has been taken. We will email you to confirm availability, payment and delivery.`;
+  const intro = `We received your order request ${order.ref}. No payment has been taken.`;
+  // The order confirmation on a "durable medium" (Georgian consumer law): seller, price, delivery,
+  // payment and the right to withdraw. Fixed text and catalogue data only.
+  const terms = [
+    `Next: we email you to confirm availability, the delivery cost and the expected delivery date. ${SHOP_TERMS.binding}`,
+    `Delivery: ${SHOP_TERMS.delivery}`,
+    `Payment: ${SHOP_TERMS.payment}`,
+    `Returns: ${SHOP_TERMS.withdrawal} Details and the withdrawal form: ${order.siteUrl}/shipping-returns`,
+    `Terms: ${order.siteUrl}/terms · Privacy: ${order.siteUrl}/privacy`,
+    `Seller: ${traderLine()}`,
+  ];
   return [
     {
       to,
@@ -160,9 +174,13 @@ export function orderEmails(
     // typed is sent to the (unverified) address.
     {
       to: customer.email,
+      replyTo: to,
       subject: `Morning Groove order request ${order.ref}`,
-      text: `${intro}\n\n${textTable(items)}`,
-      html: layout("Order request received", p(intro) + table(items)),
+      text: `${intro}\n\n${textTable(items)}\n\n${terms.join("\n\n")}`,
+      html: layout(
+        "Order request received",
+        p(intro) + table(items) + terms.map(p).join("") + p(`Questions: ${TRADER.email}`),
+      ),
     },
   ];
 }

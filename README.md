@@ -36,12 +36,12 @@ share previews (Open Graph / X) on every page, a default share image (`npm run o
 `public/og.png`), `sitemap.xml`, `robots.txt`, structured data for events, artists, stories and
 products. Privacy, Terms and Shipping & returns pages. Automated accessibility checks (axe) on every
 page, a skip link, Lighthouse in CI (mobile, ≥ 90). Content-Security-Policy, Vercel Web Analytics
-and Speed Insights (cookieless), and Sentry error reports when `NEXT_PUBLIC_SENTRY_DSN` is set.
+and Speed Insights (cookieless).
 
-**Phase 8 (go live):** the code is ready; the remaining steps need the team's accounts and domain
-and are listed in order in [docs/GO-LIVE.md](docs/GO-LIVE.md). Production builds on Vercel stop if
+**Phase 8 (go live):** the code is ready for `https://www.morning-groove.com`; the remaining steps
+need the team's accounts and are listed in order in [docs/GO-LIVE.md](docs/GO-LIVE.md). Production builds on Vercel stop if
 a setting is missing or still a test value (`scripts/check-env.mjs`), and
-`SMOKE_URL=https://<domain> npm run smoke` checks the deployed site.
+`SMOKE_URL=https://www.morning-groove.com npm run smoke` checks the deployed site.
 
 ## Run locally
 

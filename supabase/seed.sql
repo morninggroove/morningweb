@@ -71,5 +71,7 @@ from (values ('cap', 'Black,Orange', 10), ('tote-bag', 'Bone', 10), ('sticker-pa
 join public.products p on p.slug = x.product_slug
 left join lateral unnest(nullif(string_to_array(x.colors, ','), '{}')) with ordinality as c (color, ord) on true;
 
--- Placeholder contact email from the prototype (production starts empty).
+-- Demo values matching the prototype (empty social links, placeholder email), so the visual tests
+-- compare like with like. Production gets the real ones (migration 20261207120000).
+update public.site_settings set value = '{"instagram": "", "youtube": "", "soundcloud": ""}' where key = 'social';
 update public.site_settings set value = '{"email": "hello@example.com"}' where key = 'contact';

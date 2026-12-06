@@ -75,7 +75,7 @@ export async function subscribe(_prev: FormState, formData: FormData): Promise<F
     // already subscribed (the form must not reveal who is on the list).
     after(async () => {
       if (await allowMailTo(email)) {
-        await sendMail(confirmSubscriptionEmail(email, link)).catch((e) =>
+        await sendMail(confirmSubscriptionEmail(email, link, config.teamEmail())).catch((e) =>
           reportError("Newsletter confirmation email failed", e),
         );
       }

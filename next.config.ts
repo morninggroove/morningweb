@@ -3,8 +3,8 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV === "development";
 const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 
-// Content-Security-Policy: only this site, Supabase (images, admin uploads), Cloudflare Turnstile
-// (spam check) and Sentry (error reports) may load or receive anything. Inline scripts stay
+// Content-Security-Policy: only this site, Supabase (images, admin uploads) and Cloudflare
+// Turnstile (spam check) may load or receive anything. Inline scripts stay
 // allowed: the per-request nonce alternative would turn off static pages (see the Next.js CSP
 // guide), and every page here is prerendered. Framing, plugins and <base> changes are blocked.
 const CSP = [
@@ -13,7 +13,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabase}`,
   "font-src 'self'",
-  `connect-src 'self' ${supabase} https://challenges.cloudflare.com https://*.sentry.io`,
+  `connect-src 'self' ${supabase} https://challenges.cloudflare.com`,
   "frame-src https://challenges.cloudflare.com",
   "worker-src 'self' blob:",
   "object-src 'none'",

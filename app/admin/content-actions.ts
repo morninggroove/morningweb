@@ -148,7 +148,7 @@ function dbMessage(error: { code?: string; message: string }): string {
     if (error.message.includes("end_after_start")) return "The end must be after the start.";
     return "Some values are not allowed. Check the fields and try again.";
   }
-  reportError("Admin save failed", error); // details stay in the server log and Sentry
+  reportError("Admin save failed", error); // details stay in the server log
   return "Could not save. Try again; if it keeps failing, contact the site developer.";
 }
 

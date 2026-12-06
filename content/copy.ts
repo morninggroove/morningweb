@@ -211,10 +211,10 @@ const additions = {
   err_human: "Please wait a moment for the security check, then try again.",
   err_rate: "Too many attempts. Please wait a few minutes and try again.",
   merch_intro:
-    "Official Morning Groove merchandise. Order online, and we confirm payment and delivery with you by email.",
-  demop: "Payment and delivery are arranged by email after you order.",
+    "Official Morning Groove merchandise, delivered anywhere in Georgia. You pay in cash on delivery.",
+  demop: "Delivery across Georgia, cash on delivery.",
   ck_note:
-    "No payment is taken online. After your order request we email you to confirm availability, payment and delivery.",
+    "No payment is taken online. We email you to confirm the order and the delivery cost, then you pay the courier in cash. You can withdraw within 14 days of delivery (see Shipping & returns).",
   ck_ok: "Order request {n} received. We will email you to confirm payment and delivery.",
   ck_many: "Orders are limited to 20 items. For a larger order, please contact us.",
   ck_unavail: "Some items in your cart are no longer available. Remove them and try again.",

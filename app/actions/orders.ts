@@ -57,6 +57,7 @@ export async function placeOrder(_prev: FormState, formData: FormData): Promise<
   const [team, confirmation] = orderEmails(
     {
       ref,
+      siteUrl: config.siteUrl(),
       total: money(Number(order.total_gel)),
       lines: (items ?? []).map((i) => ({
         title: i.product_title,
