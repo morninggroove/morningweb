@@ -9,7 +9,7 @@ export function CartBadge({ onNavigate }: { onNavigate?: () => void }) {
   const raw = useSyncExternalStore(subscribeCart, readCartRaw, () => "[]");
   return (
     <Link href="/cart" className="m" id="cb" onClick={onNavigate}>
-      {t("cart")} ({countItems(raw)})
+      {`${t("cart")} (${countItems(raw)})`}
     </Link>
   );
 }

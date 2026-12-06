@@ -25,7 +25,7 @@ for (const vp of WIDTHS) {
         if (part === "menu") await page.getByRole("button", { name: "Menu +" }).click();
         await expect(pick()).toHaveScreenshot(name, {
           animations: "disabled",
-          maxDiffPixelRatio: 0.002,
+          maxDiffPixels: 0,
         });
       });
     }
@@ -42,7 +42,7 @@ for (const vp of WIDTHS) {
       await expect(page).toHaveScreenshot(name, {
         fullPage: true,
         animations: "disabled",
-        maxDiffPixelRatio: 0.002,
+        maxDiffPixels: 0,
       });
     });
   });

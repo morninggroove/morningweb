@@ -215,6 +215,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"order_events": {
+                  Row: {
+                    "changed_by": string | null,"created_at": string,"from_status": Database["public"]['Enums']["order_status"] | null,"id": string,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_by"?: string | null,"created_at"?: string,"from_status"?: Database["public"]['Enums']["order_status"] | null,"id"?: string,"order_id": string,"to_status": Database["public"]['Enums']["order_status"]
+                  }
+                  Update: {
+                    "changed_by"?: string | null,"created_at"?: string,"from_status"?: Database["public"]['Enums']["order_status"] | null,"id"?: string,"order_id"?: string,"to_status"?: Database["public"]['Enums']["order_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_events_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"order_items": {
                   Row: {
                     "color": string,"id": string,"line_total_gel": number | null,"order_id": string,"product_id": string | null,"product_title": string,"qty": number,"size": string,"unit_price_gel": number,"variant_id": string | null
@@ -341,6 +361,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limits": {
+                  Row: {
+                    "hits": number,"key": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hits"?: number,"key": string,"window_start"?: string
+                  }
+                  Update: {
+                    "hits"?: number,"key"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"site_settings": {
                   Row: {
                     "key": string,"updated_at": string,"value": NonNullable<Json>
@@ -459,11 +493,25 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "is_admin":
+            "expire_order_requests":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"hit_rate_limit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "is_live":
 { Args: { "publish_at": string,"status": Database["public"]['Enums']["pub_status"] }; Returns: boolean
+                           },
+"place_order":
+{ Args: { "p_customer": Json,"p_lines": Json }; Returns: {
+              "order_id": string,"order_number": number,"total_gel": number
+            }[]
+                           },
+"settings_value_ok":
+{ Args: { "p_key": string,"p_value": Json }; Returns: boolean
                            }
           }
           Enums: {

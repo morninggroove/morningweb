@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 
 // Page-wide motion from the prototype's fx() and scroll handler:
-// reveal-on-scroll (.rv → .in), horizontal parallax ([data-px]) and the hero's random "hot" letter.
+// reveal-on-scroll (.rv → .in), horizontal parallax ([data-px]), the hero's random "hot" letter,
+// and on touch screens the "Our world" rows lighting up as they cross the middle of the screen.
 // Rescans on DOM changes, so it keeps working across client-side navigations.
 export function MotionEffects() {
   useEffect(() => {
@@ -20,13 +21,27 @@ export function MotionEffects() {
         }),
       { threshold: 0.1 },
     );
-    const scan = () =>
+    const touch = window.matchMedia("(hover: none)").matches;
+    const seenPillars = new WeakSet<Element>(); // .pil rows are also .rv, so they need their own set
+    const pillars = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("act", e.isIntersecting)),
+      { rootMargin: "-42% 0px -42% 0px" },
+    );
+    const scan = () => {
       document.querySelectorAll(".rv").forEach((el) => {
         if (!seen.has(el)) {
           seen.add(el);
           reveal.observe(el);
         }
       });
+      if (touch && !reduced)
+        document.querySelectorAll(".pil").forEach((el) => {
+          if (!seenPillars.has(el)) {
+            seenPillars.add(el);
+            pillars.observe(el);
+          }
+        });
+    };
     scan();
     const mutations = new MutationObserver(scan);
     mutations.observe(document.body, { childList: true, subtree: true });
@@ -58,6 +73,7 @@ export function MotionEffects() {
 
     return () => {
       reveal.disconnect();
+      pillars.disconnect();
       mutations.disconnect();
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);

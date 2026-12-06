@@ -1,0 +1,111 @@
+/*
+ * Styles the prototype did not need. Keep this small; the design system is styles/prototype.css.
+ */
+
+/* Page change: the prototype faded the page out and in on every navigation. */
+@keyframes mg-page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: mg-page-in 0.22s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+}
+
+/* Turnstile widget: its wrappers take no space in the form grid (no extra gap) while it is
+   invisible. If Cloudflare shows a challenge, its iframe becomes a normal row of the form. */
+.ts,
+.ts div {
+  display: contents;
+}
+
+/* Admin: grouped fields (images, lineup, variants) inside the prototype's .af form. */
+.imgf {
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.imgf legend {
+  padding: 0 6px;
+}
+.vrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 90px 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.af small.fe,
+.af small.m.mu {
+  display: block;
+  margin-top: 2px;
+}
+.ar2 button[disabled] {
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  .vrow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ar2 .m .abtn {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  margin-left: 6px;
+}
+.ar2 .m .abtn:hover,
+.ar2 .m button:hover:not([disabled]) {
+  border-color: var(--or);
+  color: var(--or);
+}
+.tabs .chip {
+  min-height: 0;
+}
+.ar2 .m button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+/* Keyboard users: first Tab shows a link that jumps past the header (hidden until focused). */
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -80px;
+  z-index: 1000;
+  padding: 12px 16px;
+  background: var(--or);
+  color: var(--ink);
+  text-decoration: none;
+}
+.skip:focus {
+  top: 16px;
+}
+#app:focus {
+  outline: none;
+}
+
+/* Georgian pages (/ka/…): Noto Sans Georgian, bold display text, no uppercase (uppercase
+   Georgian turns into Mtavruli capitals), as the prototype did for its Georgian version. */
+.ka {
+  --fd: var(--font-noto-georgian), Arial, sans-serif;
+  --fb: var(--font-inter-tight), var(--font-noto-georgian), system-ui, Arial, sans-serif;
+  --fm: var(--font-plex-mono), var(--font-noto-georgian), ui-monospace, monospace;
+  --fs: var(--font-instrument-serif), var(--font-noto-georgian), Georgia, serif;
+  --tt: none;
+  --lh: 1.05;
+}
+.ka .d {
+  font-weight: 700;
+}
+.ka .m,
+.lgl[lang="ka"] {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}

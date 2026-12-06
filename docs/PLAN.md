@@ -1,6 +1,6 @@
 # Morning Groove — Production Plan
 
-Turning the single-file prototype (`index.html`) into a real, fully working website on **Vercel + Supabase**, with the domain bought at **GoDaddy** and DNS run by **Cloudflare**. The current look stays exactly as it is.
+Turning the single-file prototype (`index.html`) into a real, fully working website on **Vercel + Supabase**, with the domain `morning-groove.com` registered at **domains.ge** and DNS run by **Cloudflare**. The current look stays exactly as it is.
 
 _Last updated: 2026-12-06_
 
@@ -80,7 +80,7 @@ Dropped with the Georgian version: Noto Sans Georgian font, the `html[lang=ka]` 
 | Spam protection     | **Cloudflare Turnstile**                                                                                                                                              | Free, invisible CAPTCHA on all public forms; verified server-side.                                                                |
 | Receiving email     | **Cloudflare Email Routing** (free)                                                                                                                                   | `hello@`, `booking@`, `shop@` forward to your existing inboxes. Upgrade to Google Workspace later if you need real mailboxes.     |
 | Payments            | **None in Release 1.** Release 2: Georgian gateway (see §8)                                                                                                           | Checkout is an order request.                                                                                                     |
-| Error monitoring    | **Sentry** (free tier)                                                                                                                                                | Catch broken forms / checkout early.                                                                                              |
+| Error logs          | **Vercel logs** (Sentry was considered and not used)                                                                                                                  | Failed emails, saves and orders are logged there.                                                                                 |
 | Analytics           | **Vercel Web Analytics + Speed Insights** (or Cloudflare Web Analytics, free)                                                                                         | Cookieless, no consent banner needed.                                                                                             |
 | Tests               | **Playwright** (end-to-end + screenshots), **Vitest** (units)                                                                                                         |                                                                                                                                   |
 | CI                  | **GitHub Actions**: lint, typecheck, tests, Supabase migration check                                                                                                  | Vercel builds the deploys itself.                                                                                                 |
@@ -205,46 +205,34 @@ Flow: server creates the order → creates a payment session → redirect → ga
 
 ---
 
-## 9. Domain, DNS and email setup (GoDaddy → Cloudflare → Vercel)
+## 9. Domain, DNS and email setup (domains.ge → Cloudflare → Vercel)
 
-1. **Cloudflare:** add the site (Free plan). Cloudflare shows two nameservers.
-2. **GoDaddy:** Domain → DNS → Nameservers → "I'll use my own nameservers" → paste the two Cloudflare ones. Turn off GoDaddy DNSSEC first if it's on. Propagation: minutes to 24h.
-3. **Vercel:** Project → Settings → Domains → add the apex domain and `www`. Choose apex as primary, `www` redirects to it.
-4. **Cloudflare DNS records** (use the exact values Vercel shows):
-   - `A  @  → 76.76.21.21` (or the project-specific value Vercel gives)
-   - `CNAME  www  → cname.vercel-dns.com` (or the value Vercel gives)
-   - Set both to **DNS only (grey cloud)**. Proxying through Cloudflare in front of Vercel causes double caching and SSL/redirect loops, and Vercel already provides CDN, TLS and DDoS protection.
-5. **Email sending (Resend):** add the domain in Resend → add its SPF (TXT), DKIM (TXT) and `send` MX records in Cloudflare → verify.
-6. **Email receiving (Cloudflare Email Routing):** enable, it adds its MX + SPF records; create `hello@`, `booking@`, `shop@` → forward to team inboxes.
-7. **DMARC:** `TXT _dmarc → v=DMARC1; p=none; rua=mailto:dmarc@<domain>` (tighten to `quarantine` after a month of clean reports).
-8. **Supabase Auth:** set Site URL and redirect URLs to the production domain (and the Vercel preview pattern); set custom SMTP to Resend so login emails come from your domain (Supabase's built-in mailer is heavily rate-limited).
-9. **Turnstile:** create a widget in Cloudflare for the domain (+ `localhost` and the preview domain).
+The nameservers at domains.ge already point to Cloudflare. Main address `https://morning-groove.com` (`www` redirects to it), DNS records to Vercel set to DNS only (grey cloud), email sending through Resend from `hello@morning-groove.com`, `hello@` forwarded to the team Gmail with Cloudflare Email Routing, DMARC, Supabase Auth on Resend SMTP, Turnstile for both hostnames. Exact steps: [GO-LIVE.md](GO-LIVE.md) §2–5.
 
 ---
 
 ## 10. Environments and accounts
 
-|          | Local                 | Preview / Staging               | Production                 |
-| -------- | --------------------- | ------------------------------- | -------------------------- |
-| Next.js  | `npm run dev`         | Vercel preview per PR           | Vercel production (`main`) |
-| Supabase | Supabase CLI (Docker) | Supabase project `mg-staging`   | Supabase project `mg-prod` |
-| Email    | Resend test mode      | Resend, internal addresses only | Resend, live               |
+|          | Local                 | Preview                    | Production                 |
+| -------- | --------------------- | -------------------------- | -------------------------- |
+| Next.js  | `npm run dev`         | Vercel preview per PR      | Vercel production (`main`) |
+| Supabase | Supabase CLI (Docker) | (no separate test project) | Supabase project `mg-prod` |
+| Email    | Mailpit (local inbox) | —                          | Resend, live               |
 
-Environment variables (set in Vercel, never committed): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SENTRY_DSN`, `CRON_SECRET`, `TEAM_NOTIFY_EMAIL`, `SHOP_NOTIFY_EMAIL`.
+Environment variables (set in Vercel, never committed): see [GO-LIVE.md](GO-LIVE.md) §4.
 
-**Accounts to create** (under a shared team email, not a personal one): GitHub org (exists), Vercel team, Supabase org, Cloudflare, Resend, Sentry.
+**Accounts** (all under `infomorninggroove@gmail.com`): GitHub org (exists), Cloudflare (exists), Vercel, Supabase, Resend.
 
 ### Expected monthly cost (Release 1)
 
-| Service    | Plan                                                                                                | Approx.              |
-| ---------- | --------------------------------------------------------------------------------------------------- | -------------------- |
-| Vercel     | **Pro** — Hobby is for non-commercial use only, and the site sells merch                            | $20 / member         |
-| Supabase   | **Pro** for production (Free projects pause after a week idle and have no backups); staging on Free | $25                  |
-| Cloudflare | Free (DNS, Email Routing, Turnstile)                                                                | $0                   |
-| Resend     | Free up to 3,000 emails/month                                                                       | $0 → $20             |
-| Sentry     | Free developer tier                                                                                 | $0                   |
-| Domain     | GoDaddy renewal                                                                                     | yearly               |
-| **Total**  |                                                                                                     | **≈ $45–65 / month** |
+| Service    | Plan                                                                               | Approx.              |
+| ---------- | ---------------------------------------------------------------------------------- | -------------------- |
+| Vercel     | **Pro** — Hobby is for non-commercial use only, and the site sells merch           | $20 / member         |
+| Supabase   | **Pro** for production (Free projects pause after a week idle and have no backups) | $25                  |
+| Cloudflare | Free (DNS, Email Routing, Turnstile)                                               | $0                   |
+| Resend     | Free up to 3,000 emails/month                                                      | $0 → $20             |
+| Domain     | domains.ge renewal                                                                 | yearly               |
+| **Total**  |                                                                                    | **≈ $45–65 / month** |
 
 ---
 
@@ -295,15 +283,75 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 
 ---
 
-## 13. Decisions needed from the team (Release 1)
+### Notes from building Phase 3
 
-1. **Primary domain** — apex or `www`? (Recommend apex.)
-2. **Shipping** — Tbilisi only, all of Georgia, or international? Flat fee or free over a threshold? (Shown at checkout and in the order emails.)
-3. **How customers pay for order requests** — bank transfer, cash on delivery, pickup? (Text for the checkout page and confirmation email.)
-4. **Currency** — keep prices in GEL (₾) as in the prototype?
-5. **Who are the editors** — email addresses to add to `admins`.
-6. **Team inboxes** — which addresses (`hello@`, `booking@`, `shop@`) forward where.
-7. **Content** — real photos, artist bios, event history, product photos and prices, social links.
+- **Caching:** every content query is cached for an hour and tagged by table (`events`, `artists`, `tracks`, `articles`, `products`, `media`, `settings`). Phase 5's admin calls `revalidateTag()` on save for instant updates; the hourly refresh also picks up scheduled publishing.
+- **Deliberate differences from the prototype:** undated events show "TBA" (the prototype had a bug showing "· BA"); product tiles link to `/merch/[slug]`, which exists from Phase 6; "Request booking" links to `/booking?artist=…`, used by the Phase 4 form.
+- **Images** use the prototype's CSS background technique so the look is identical. Phase 7 should measure and, if needed, add responsive image sizes (Supabase image transformations or `next/image`).
+- **Fonts:** `next/font`'s metric-adjusted fallback is off, so symbols the fonts lack (→ ↗ ● ₾) render as in the prototype.
+- **Detail pages** use `instant = false`: navigation waits for the prerendered page rather than showing a loading placeholder the prototype never had.
+
+### Notes from building Phase 4
+
+- **Flow for every public form:** validate (zod, same limits as the database) → Cloudflare Turnstile check → rate limit (5 per form per visitor per 10 minutes; visitor addresses are stored only as SHA-256 hashes) → save with the secret key → email the team (reply-to = sender) and a confirmation to the sender. An email failure is logged, never lost: the submission is already saved and visible in the admin inbox (Phase 5).
+- **Newsletter** is double opt-in: the email links to `/newsletter/confirm`, where a button (not the page load) confirms, so mail-system link scanners can't subscribe people. The form never reveals whether an address is already on the list.
+- **Email transport:** Resend when `RESEND_API_KEY` is set; otherwise the local Mailpit inbox that `supabase start` runs. Plain HTML templates in `lib/forms/emails.ts` (no extra dependency).
+- **Turnstile** is invisible unless Cloudflare wants an interaction; its wrappers take no space in the form, so the design is unchanged. Development and CI use Cloudflare's public test keys.
+- **Booking:** "Request booking" preselects the artist via `/booking?artist=slug`; on the booking page it is a real button (as in the prototype) that scrolls to the form.
+- **Production setup needed:** Resend API key + verified domain (§9 step 5), Turnstile site key + secret for the domain (§9 step 9), `MAIL_FROM`, `TEAM_NOTIFY_EMAIL` (and optionally `BOOKING_NOTIFY_EMAIL`, `SHOP_NOTIFY_EMAIL`), `NEXT_PUBLIC_SITE_URL`. All listed in `.env.example`.
+
+### Notes from building Phase 5
+
+- **Sign-in:** email one-time link only (Supabase Auth, sign-ups off). The link opens `/admin/auth/confirm`, where a button signs in, so mail scanners can't use the link up. The login form answers the same for any address. Editors are added with `npm run editor:add` (creates a confirmed account, no invitation email).
+- **Protection in layers:** `proxy.ts` redirects signed-out visitors; every admin page, action and the CSV route call `requireEditor()`; the database's RLS allows writes only for rows in `admins`. Admin data is read and written with the editor's own session, never the secret key.
+- **Editing:** one field list per section (`lib/admin/sections.ts`, like the prototype's `SC`) drives a shared form and save action. Special editors: event lineup (ordered), product variants (sizes/colours/stock; ids kept so future order lines stay linked) and up to 3 product photos. Dates are entered in Tbilisi time (UTC+4).
+- **Images** are resized in the browser (max 2400 px, WebP) and uploaded straight to the `media` bucket with the editor's session; each has a description for screen readers.
+- **Publishing:** saves call `updateTag()`, so changes are live on the next page view. `/api/revalidate` (Vercel Cron every 10 minutes, `vercel.json`, `CRON_SECRET`) refreshes everything so scheduled items go live on time.
+- **Inbox:** messages / bookings with status, subscribers with unsubscribe, delete for spam or erasure requests, CSV export (formula-safe). Orders joined the inbox in Phase 6.
+- **Kept from the prototype:** bulk past-event posters (now created as drafts to date and publish) and the YouTube import (`URL | Title | Artist | Genre`).
+- **Security review (independent agent), fixed:** Supabase Auth captcha (Turnstile) so its sign-in API can't be called directly to skip the spam check or probe for editors; sign-in email sent after the reply (no timing signal); 10-digit codes valid 15 minutes; session cookie HttpOnly, Secure in production, 7 days; uploads use one-time upload links from the server (no session in page scripts); baseline security headers (no framing, nosniff, HSTS, no referrer from sign-in links); site links validated in the database; `createMedia` checks the file exists; editor script refuses unconfirmed accounts and asks before changing a hosted project.
+- **Cache race:** a save refreshes its cache tags immediately and again 3 seconds later, so a page that was mid-render during the save can't keep old content until the 10-minute refresh.
+
+### Notes from building Phase 6
+
+- **Cart** stays in the visitor's browser (`localStorage`, same format as the prototype: product, size, colour, quantity; max 10 per line, 20 lines). Prices and availability always come from the server; lines whose product or option was removed show as "Product unavailable".
+- **Order request** (`app/actions/orders.ts`): validate → Turnstile → rate limit → `place_order()` in the database, which in one transaction locks the chosen variants, checks stock, takes prices from the products table (never from the browser), reserves the stock and saves the order with its lines. Out-of-stock and removed items are refused with a clear message and the form keeps what was typed.
+- **Emails:** the shop (`SHOP_NOTIFY_EMAIL`, falling back to `TEAM_NOTIFY_EMAIL`; reply-to = customer) gets the full order; the customer gets the order number, items and total only (nothing they typed is sent to an unverified address). A mail outage never fails a saved order.
+- **Order status** only moves forward: requested → confirmed → paid → fulfilled, or cancelled from any open step. The database enforces this, records every change with the editor in `order_events`, and cancelling returns the stock. Orders can't be deleted or re-priced from the admin; the subtotal must always equal the lines.
+- **Abuse limits** (from the independent security review): at most 20 items per order; order requests nobody confirms within 72 hours are cancelled automatically by the 10-minute cron (stock returned), so fake orders can't keep products "sold out"; open orders are listed first in the admin and the CSV export is complete however many orders exist; lines are merged and locked in a fixed order so simultaneous orders can't deadlock. Accepted: the "not enough stock" message reveals that fewer than the requested quantity (max 10) are left.
+- **Release 2 (payments)** plugs in at "confirmed → paid": the payment gateway's webhook will set `paid` instead of an editor.
+- **Decisions still open (§13):** shipping fee and area, and how customers pay for order requests. Until then shipping is 0 and the checkout note says payment and delivery are arranged by email. Also confirm the 72-hour expiry suits the team's response time.
+
+### Notes from building Phase 7
+
+- **Metadata** (`lib/seo.ts`): every page has a title, description, canonical address and share preview. Detail pages share their own poster, portrait, hero or product photo; other pages share `public/og.png` (drawn by `scripts/og-image.mjs` in the site's fonts, `npm run og`). Cart, checkout and the newsletter page are `noindex`.
+- **Search engines:** `sitemap.xml` lists every public page and published item; `robots.txt` keeps `/admin`, `/api`, cart, checkout and newsletter links out, and blocks Vercel preview deployments entirely. Structured data (JSON-LD): Organization + WebSite on the homepage, MusicEvent (dated events only; a start date is required), MusicGroup for artists, Article, Product with price in GEL and stock.
+- **Legal pages:** `/privacy`, `/terms`, `/shipping-returns` (text in `content/legal.ts`), linked from the footer. They are plain-English drafts: have them reviewed and add the legal entity before go-live (§13).
+- **Accessibility:** axe-core (WCAG 2.2 A/AA) runs on every public page at 375 and 1440 px in the Playwright suite; a "Skip to content" link appears on the first Tab; the menu returns focus to its button. One accepted exception: the dimmed "link to be added" social tiles (only while a social link is empty). Manual checks before go-live: whole site with keyboard only (Tab, Shift+Tab, Enter, Escape), VoiceOver on iPhone and macOS through home → event → booking form → checkout, and 200 % browser zoom.
+- **Performance:** Lighthouse CI (`lighthouserc.json`, mobile) on 10 key pages in GitHub Actions: performance ≥ 90 (85 on `/music`, whose record label fades in after 1 s by design), accessibility ≥ 95, best practices and SEO ≥ 90. Locally all are 100 except `/music` (90–92). Two changes made this possible without changing the look: the page fade runs only when moving between pages (not on the first page of a visit), and reveal-on-scroll blocks already on screen show before the scripts load.
+- **Security headers:** a Content-Security-Policy allowing only this site, Supabase and Cloudflare Turnstile. Inline scripts are still allowed because the per-request nonce alternative would make every page dynamic (no prerendering); everything else (framing, plugins, other script hosts, form targets) is blocked. A Playwright test checks that the policy blocks nothing the site uses.
+- **Monitoring:** Vercel Web Analytics and Speed Insights (cookieless, no consent banner; only active on Vercel). Handled failures (emails, saves, orders) are logged through `lib/report.ts` and show in Vercel's logs. (Sentry was set up in Phase 7 and removed in Phase 8 at the team's request.)
+
+### Notes from preparing Phase 8
+
+- **Runbook:** [GO-LIVE.md](GO-LIVE.md), every step in order with who does it and how to check it.
+- **Safety nets:** a production build stops when settings are missing or still development values (`scripts/check-env.mjs`, run by `npm run build`; only strict when `VERCEL_ENV=production`). The Playwright suite refuses to run against anything but the local database. Production keys for scripts live in `.env.admin-production`, a name Next.js never loads by itself.
+- **Region:** Vercel functions in Frankfurt (`fra1`, `vercel.json`), next to the Supabase project, which should also be created in Frankfurt.
+- **Smoke test:** `SMOKE_URL=https://<domain> npm run smoke` (read-only; `SMOKE_WRITE=1` sends one real contact message).
+
+## 13. Decisions (answered 7 December 2026)
+
+1. **Main address:** `https://morning-groove.com`; `www.morning-groove.com` redirects to it. Domain registered at domains.ge, DNS on Cloudflare.
+2. **Email:** everything goes to `infomorninggroove@gmail.com` (contact, bookings, orders, the contact address on the site). Site emails are sent from `Morning Groove <hello@morning-groove.com>` with replies to the Gmail (a service can't send as `@gmail.com`); `hello@` forwards to the Gmail.
+3. **Editor:** `infomorninggroove@gmail.com`.
+4. **Shipping:** anywhere in Georgia; the cost is confirmed by email before dispatch.
+5. **Payment:** cash on delivery. **Currency:** GEL (₾).
+6. **Returns:** 14 days from delivery, customer pays the direct return cost unless the item is faulty (Georgian consumer law).
+7. **Unconfirmed order requests** expire after 72 hours.
+8. **Seller / data controller:** Individual Entrepreneur Luka Japaridze, 4 Mtkvari Street, Mtskheta 3300, Georgia (`content/legal.ts`, `TRADER`; the identification code can be added there). Legal pages follow Georgian consumer and data protection law and exist in English and Georgian (`/ka/privacy`, `/ka/terms`, `/ka/shipping-returns`, text in `content/legal-ka.ts`; consumer law requires the pre-contract information in Georgian). The checkout and the order email link to the Georgian terms. A native speaker should read the Georgian text once.
+9. **Social links:** Instagram `morning__groove`, YouTube `@MorningGroove-br` (set by migration `20261207120000`, editable in Admin → Settings).
+10. **Content:** the site launches empty; the team loads content through the admin.
+11. **Not used:** Sentry, a separate staging project.
 
 ---
 

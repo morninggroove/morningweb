@@ -7,10 +7,11 @@ insert into public.artists (slug, name, origin, genres, bio_short, bio, position
   ('artist-two', 'Artist Two', 'Demo', '{Progressive}', '', '', 2, 'published'),
   ('artist-three', 'Artist Three', 'Demo', '{Techno}', '', '', 3, 'published');
 
-insert into public.events (slug, title, starts_at, venue, description, status) values
-  ('morning-groove-sessions', 'Morning Groove Sessions', null, 'Demo venue, Tbilisi', 'Demo description.', 'published'),
-  ('floor-x-morning-groove', 'FLOOR x Morning Groove', null, 'Demo venue', '', 'published'),
-  ('island-session', 'Island Session', '2026-08-15 20:00+04', 'Demo location', '', 'published');
+-- Explicit created_at keeps list order stable (rows inserted together share one timestamp).
+insert into public.events (slug, title, starts_at, venue, description, status, created_at) values
+  ('morning-groove-sessions', 'Morning Groove Sessions', null, 'Demo venue, Tbilisi', 'Demo description.', 'published', '2026-01-01'),
+  ('floor-x-morning-groove', 'FLOOR x Morning Groove', null, 'Demo venue', '', 'published', '2026-01-02'),
+  ('island-session', 'Island Session', '2026-08-15 20:00+04', 'Demo location', '', 'published', '2026-01-03');
 
 insert into public.event_artists (event_id, artist_id, position)
 select e.id, a.id, x.position
@@ -24,13 +25,13 @@ join public.events e on e.slug = x.event_slug
 join public.artists a on a.slug = x.artist_slug;
 
 -- Published tracks need a link; demo tracks point at YouTube's home page.
-insert into public.tracks (slug, title, kind, artist_id, artist_name, genre, duration_seconds, youtube_url, status)
-select x.slug, x.title, x.kind::public.track_kind, a.id, a.name, x.genre, x.seconds, 'https://www.youtube.com/', 'published'
+insert into public.tracks (slug, title, kind, artist_id, artist_name, genre, duration_seconds, youtube_url, status, created_at)
+select x.slug, x.title, x.kind::public.track_kind, a.id, a.name, x.genre, x.seconds, 'https://www.youtube.com/', 'published', x.created_at::timestamptz
 from (values
-  ('session-01', 'Session 01', 'session', 'artist-one', 'House', 4360),
-  ('guest-mix', 'Guest Mix', 'guest', 'artist-two', 'Progressive', 3490),
-  ('live-recording', 'Live Recording', 'live', 'artist-three', 'Techno', 5645)
-) as x (slug, title, kind, artist_slug, genre, seconds)
+  ('session-01', 'Session 01', 'session', 'artist-one', 'House', 4360, '2026-01-03'),
+  ('guest-mix', 'Guest Mix', 'guest', 'artist-two', 'Progressive', 3490, '2026-01-02'),
+  ('live-recording', 'Live Recording', 'live', 'artist-three', 'Techno', 5645, '2026-01-01')
+) as x (slug, title, kind, artist_slug, genre, seconds, created_at)
 join public.artists a on a.slug = x.artist_slug;
 
 insert into public.articles (slug, category, title, subtitle, body, published_on, artist_id, status)
@@ -70,5 +71,7 @@ from (values ('cap', 'Black,Orange', 10), ('tote-bag', 'Bone', 10), ('sticker-pa
 join public.products p on p.slug = x.product_slug
 left join lateral unnest(nullif(string_to_array(x.colors, ','), '{}')) with ordinality as c (color, ord) on true;
 
--- Placeholder contact email from the prototype (production starts empty).
+-- Demo values matching the prototype (empty social links, placeholder email), so the visual tests
+-- compare like with like. Production gets the real ones (migration 20261207120000).
+update public.site_settings set value = '{"instagram": "", "youtube": "", "soundcloud": ""}' where key = 'social';
 update public.site_settings set value = '{"email": "hello@example.com"}' where key = 'contact';
