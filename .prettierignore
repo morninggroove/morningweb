@@ -6,3 +6,4 @@ docs/*.sql
 test-results/
 playwright-report/
 tests/golden/
+lib/supabase/database.types.ts
