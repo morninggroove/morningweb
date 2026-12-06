@@ -21,6 +21,9 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/shipping-returns",
+  "/ka/privacy",
+  "/ka/terms",
+  "/ka/shipping-returns",
 ];
 
 // Pages may still be cached from an earlier run: refresh them from the current database, then

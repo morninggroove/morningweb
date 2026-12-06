@@ -5,20 +5,24 @@ import type { LegalSection } from "@/components/LegalPage";
 // and the Law of Georgia on Personal Data Protection (2023). Plain English; not legal advice.
 export const LEGAL_UPDATED = "7 December 2026";
 
-// The seller / data controller. idCode and address: from the Public Registry extract of the
-// individual entrepreneur (shown on the site once filled in; consumer law requires the address).
+// The seller / data controller (consumer law requires name and legal address on the site and in
+// the order confirmation). idCode: the identification code from the Public Registry, shown once set.
 export const TRADER = {
   name: "Individual Entrepreneur Luka Japaridze",
+  nameKa: "ინდივიდუალური მეწარმე ლუკა ჯაფარიძე",
   idCode: "",
-  address: "",
+  address: "4 Mtkvari Street, Mtskheta 3300, Georgia",
+  addressKa: "საქართველო, მცხეთა 3300, მტკვრის ქუჩა 4",
   email: "infomorninggroove@gmail.com",
 };
 
-export function traderLine(): string {
+export function traderLine(lang: "en" | "ka" = "en"): string {
+  const ka = lang === "ka";
   return [
-    TRADER.name,
-    TRADER.idCode && `identification code ${TRADER.idCode}`,
-    TRADER.address,
+    ka ? TRADER.nameKa : TRADER.name,
+    TRADER.idCode &&
+      (ka ? `საიდენტიფიკაციო კოდი ${TRADER.idCode}` : `identification code ${TRADER.idCode}`),
+    ka ? TRADER.addressKa : TRADER.address,
     TRADER.email,
   ]
     .filter(Boolean)

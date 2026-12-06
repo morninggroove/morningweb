@@ -90,3 +90,22 @@
 #app:focus {
   outline: none;
 }
+
+/* Georgian pages (/ka/…): Noto Sans Georgian, bold display text, no uppercase (uppercase
+   Georgian turns into Mtavruli capitals), as the prototype did for its Georgian version. */
+.ka {
+  --fd: var(--font-noto-georgian), Arial, sans-serif;
+  --fb: var(--font-inter-tight), var(--font-noto-georgian), system-ui, Arial, sans-serif;
+  --fm: var(--font-plex-mono), var(--font-noto-georgian), ui-monospace, monospace;
+  --fs: var(--font-instrument-serif), var(--font-noto-georgian), Georgia, serif;
+  --tt: none;
+  --lh: 1.05;
+}
+.ka .d {
+  font-weight: 700;
+}
+.ka .m,
+.lgl[lang="ka"] {
+  text-transform: none;
+  letter-spacing: 0.02em;
+}

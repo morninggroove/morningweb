@@ -29,6 +29,8 @@ export function pageMeta(p: {
   imageAlt?: string;
   type?: "website" | "article" | "profile";
   noindex?: boolean;
+  languages?: Record<string, string>; // the same page in other languages (hreflang)
+  locale?: string;
 }): Metadata {
   const images = p.image
     ? [{ url: p.image, alt: p.imageAlt ?? p.title ?? SITE_NAME }]
@@ -38,14 +40,14 @@ export function pageMeta(p: {
   return {
     ...(p.title ? { title: p.title } : {}),
     ...(p.description ? { description: p.description } : {}),
-    alternates: { canonical: p.path },
+    alternates: { canonical: p.path, ...(p.languages ? { languages: p.languages } : {}) },
     openGraph: {
       ...(shareTitle ? { title: shareTitle } : {}),
       ...(p.description ? { description: p.description } : {}),
       url: p.path,
       siteName: SITE_NAME,
       type: p.type ?? "website",
-      locale: "en_US",
+      locale: p.locale ?? "en_US",
       images,
     },
     twitter: {

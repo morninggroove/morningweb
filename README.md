@@ -38,10 +38,10 @@ products. Privacy, Terms and Shipping & returns pages. Automated accessibility c
 page, a skip link, Lighthouse in CI (mobile, ≥ 90). Content-Security-Policy, Vercel Web Analytics
 and Speed Insights (cookieless).
 
-**Phase 8 (go live):** the code is ready for `https://www.morning-groove.com`; the remaining steps
+**Phase 8 (go live):** the code is ready for `https://morning-groove.com`; the remaining steps
 need the team's accounts and are listed in order in [docs/GO-LIVE.md](docs/GO-LIVE.md). Production builds on Vercel stop if
 a setting is missing or still a test value (`scripts/check-env.mjs`), and
-`SMOKE_URL=https://www.morning-groove.com npm run smoke` checks the deployed site.
+`SMOKE_URL=https://morning-groove.com npm run smoke` checks the deployed site.
 
 ## Run locally
 

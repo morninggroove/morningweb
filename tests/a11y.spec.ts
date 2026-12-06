@@ -23,6 +23,9 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/shipping-returns",
+  "/ka/privacy",
+  "/ka/terms",
+  "/ka/shipping-returns",
   "/admin/login",
   "/does-not-exist",
 ];

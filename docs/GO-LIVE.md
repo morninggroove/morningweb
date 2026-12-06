@@ -6,7 +6,7 @@ Step by step, in order. Each step says what to do and how to check it worked.
 
 |                                   |                                                                                      |
 | --------------------------------- | ------------------------------------------------------------------------------------ |
-| Main address                      | `https://www.morning-groove.com` (`morning-groove.com` redirects to it)              |
+| Main address                      | `https://morning-groove.com` (`www.morning-groove.com` redirects to it)              |
 | Domain registrar                  | domains.ge, nameservers already on **Cloudflare** (DNS records empty)                |
 | Team inbox, editor, contact email | `infomorninggroove@gmail.com`                                                        |
 | Site emails sent from             | `Morning Groove <hello@morning-groove.com>`, replies go to the Gmail                 |
@@ -29,7 +29,7 @@ sender, and when they press Reply it goes to `infomorninggroove@gmail.com`.
 
 - [ ] **Code on `main`.** Merge the open pull requests **in order**, each with "Create a merge commit" (not squash: each one is built on the previous): #2 (fonts fix) → #3 → #4 → #5 → #6 → #7 → #8 → #9. After each merge GitHub retargets the next one to `main`; wait for its CI check to go green before merging it.
 - [ ] **Accounts**, all signed up with `infomorninggroove@gmail.com`: Vercel (Pro plan), Supabase (Pro plan), Resend. Cloudflare already exists.
-- [ ] **Legal details:** the identification code and legal address of Individual Entrepreneur Luka Japaridze are filled into `content/legal.ts` (`TRADER`). Georgian consumer law requires the seller's address on the site and in the order confirmation.
+- [x] **Legal details:** seller Individual Entrepreneur Luka Japaridze, 4 Mtkvari Street, Mtskheta 3300 (in `content/legal.ts`, `TRADER`). Optional: add the identification code from the Public Registry (`idCode`); it then appears on the legal pages and in order emails.
 
 ## 1. Supabase (database, images, editor sign-in)
 
@@ -43,7 +43,7 @@ sender, and when they press Reply it goes to `infomorninggroove@gmail.com`.
    ```
    Check: Table Editor shows `events`, `orders`, … ; Storage shows the public bucket `media`; table `site_settings` has the Instagram / YouTube links and the Gmail address.
 3. **Authentication → Sign In / Providers**: turn **off** "Allow new users to sign up". Email provider on, "Confirm email" off.
-4. **Authentication → URL Configuration**: Site URL `https://www.morning-groove.com`; Redirect URLs `https://www.morning-groove.com/**`.
+4. **Authentication → URL Configuration**: Site URL `https://morning-groove.com`; Redirect URLs `https://morning-groove.com/**`.
 5. **Authentication → Email**: OTP length **10**, OTP expiry **900** seconds. Template "Magic link": subject `Sign in to Morning Groove`, body = the contents of `supabase/templates/magic_link.html`.
 6. **Authentication → Attack Protection**: CAPTCHA on, provider Cloudflare Turnstile, secret key from step 3.
 7. **Authentication → SMTP Settings** (after step 2): custom SMTP on; host `smtp.resend.com`, port `465`, username `resend`, password = a Resend API key, sender email `noreply@morning-groove.com`, sender name `Morning Groove`.
@@ -67,7 +67,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
    | Variable                               | Value                                        |
    | -------------------------------------- | -------------------------------------------- |
-   | `NEXT_PUBLIC_SITE_URL`                 | `https://www.morning-groove.com`             |
+   | `NEXT_PUBLIC_SITE_URL`                 | `https://morning-groove.com`                 |
    | `NEXT_PUBLIC_SUPABASE_URL`             | `https://<ref>.supabase.co`                  |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `sb_publishable_…`                           |
    | `SUPABASE_SECRET_KEY`                  | `sb_secret_…` (mark **Sensitive**)           |
@@ -89,7 +89,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
 The nameservers at domains.ge already point to Cloudflare, so only records are needed.
 
-1. **Vercel → Settings → Domains**: add `www.morning-groove.com` and `morning-groove.com`. Make **`www.morning-groove.com` the primary** and set `morning-groove.com` to **redirect (308)** to it.
+1. **Vercel → Settings → Domains**: add `morning-groove.com` and `www.morning-groove.com`. Make **`morning-groove.com` the primary** and set `www.morning-groove.com` to **redirect (308)** to it.
 2. **Cloudflare → DNS → Records**: add the records Vercel shows, typically:
    - `CNAME  www  →  cname.vercel-dns.com` (Vercel may show a project-specific value; use that)
    - `A  @  →  76.76.21.21` (or the value Vercel shows)
@@ -101,12 +101,12 @@ The nameservers at domains.ge already point to Cloudflare, so only records are n
 5. **Cloudflare → DNS → Records**: add `TXT  _dmarc  v=DMARC1; p=none; rua=mailto:hello@morning-groove.com`. After a month without problems, change `p=none` to `p=quarantine`.
 6. Optional: Cloudflare → DNS → Settings → enable DNSSEC, then add the DS record it shows at domains.ge.
 
-Check: `https://www.morning-groove.com` loads with a valid certificate; `http://www…`, `morning-groove.com` and `http://morning-groove.com` all end up at `https://www.morning-groove.com`.
+Check: `https://morning-groove.com` loads with a valid certificate; `http://morning-groove.com`, `www.morning-groove.com` and `http://www.morning-groove.com` all end up at `https://morning-groove.com`.
 
 ## 6. Automatic checks
 
 ```bash
-SMOKE_URL=https://www.morning-groove.com npm run smoke
+SMOKE_URL=https://morning-groove.com npm run smoke
 ```
 
 Opens every page (phone and desktop) and checks HTTPS and the redirects, security headers,
@@ -121,7 +121,7 @@ name by itself, so local builds and tests can't pick it up):
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co
 SUPABASE_SECRET_KEY=sb_secret_…
-NEXT_PUBLIC_SITE_URL=https://www.morning-groove.com
+NEXT_PUBLIC_SITE_URL=https://morning-groove.com
 ```
 
 Then (it asks before changing production):
@@ -130,7 +130,7 @@ Then (it asks before changing production):
 node --env-file=.env.admin-production scripts/editor.mjs add infomorninggroove@gmail.com
 ```
 
-Delete the file afterwards. Check: at `https://www.morning-groove.com/admin`, entering the Gmail
+Delete the file afterwards. Check: at `https://morning-groove.com/admin`, entering the Gmail
 address sends a sign-in link from `noreply@morning-groove.com`, and the link signs you in.
 
 ## 8. Content (in the admin)
@@ -142,8 +142,8 @@ bulk poster upload) → **Music** (YouTube import) → **Journal** → **Partner
 
 ## 9. Launch checks
 
-- [ ] `SMOKE_URL=https://www.morning-groove.com npm run smoke` green again with the real content.
-- [ ] One real contact message: `SMOKE_WRITE=1 SMOKE_EMAIL=infomorninggroove@gmail.com SMOKE_URL=https://www.morning-groove.com npm run smoke`. The Gmail receives the team email and the confirmation; delete the message in Admin → Messages.
+- [ ] `SMOKE_URL=https://morning-groove.com npm run smoke` green again with the real content.
+- [ ] One real contact message: `SMOKE_WRITE=1 SMOKE_EMAIL=infomorninggroove@gmail.com SMOKE_URL=https://morning-groove.com npm run smoke`. The Gmail receives the team email and the confirmation; delete the message in Admin → Messages.
 - [ ] One booking inquiry and one newsletter sign-up (confirm through the emailed link).
 - [ ] One order request for a real product: the shop email and the customer email arrive (the customer email shows the seller details, delivery, cash payment and the 14-day right to withdraw); stock goes down; cancel it in Admin → Orders; stock comes back.
 - [ ] The whole site with the keyboard only, and with VoiceOver on an iPhone (home → event → booking form → checkout).
@@ -151,7 +151,7 @@ bulk poster upload) → **Music** (YouTube import) → **Journal** → **Partner
 
 ## 10. After launch
 
-- **Google Search Console**: add the domain property (DNS TXT record in Cloudflare), submit `https://www.morning-groove.com/sitemap.xml`.
+- **Google Search Console**: add the domain property (DNS TXT record in Cloudflare), submit `https://morning-groove.com/sitemap.xml`.
 - **Errors**: Vercel → project → Logs shows server errors (failed emails, saves, orders are logged there).
 - **Backups**: Supabase Pro keeps daily backups for 7 days.
 - **DMARC**: after a month, `p=quarantine` (step 5.5).

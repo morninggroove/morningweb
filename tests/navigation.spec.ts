@@ -117,3 +117,26 @@ test("search engines get a sitemap, robots rules and structured data", async ({
   await page.goto("/events/morning-groove-sessions");
   await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
 });
+
+test("legal pages exist in English and Georgian, linked both ways", async ({ page }) => {
+  await page.goto("/terms");
+  await expect(page.getByText("4 Mtkvari Street, Mtskheta 3300, Georgia").first()).toBeVisible();
+  await expect(page.locator('link[rel="alternate"][hreflang="ka"]')).toHaveAttribute(
+    "href",
+    /\/ka\/terms$/,
+  );
+  await page.getByRole("link", { name: "ქართულად" }).click();
+  await expect(page).toHaveURL(/\/ka\/terms$/);
+  const heading = page.getByRole("heading", { level: 1, name: "წესები და პირობები" });
+  await expect(heading).toBeVisible();
+  await expect(page.getByText("საქართველო, მცხეთა 3300, მტკვრის ქუჩა 4").first()).toBeVisible();
+  // Georgian is never uppercased (that would switch to Mtavruli capitals).
+  expect(await heading.evaluate((h) => getComputedStyle(h).textTransform)).toBe("none");
+  expect(await heading.evaluate((h) => h.closest("[lang]")?.getAttribute("lang"))).toBe("ka");
+  await page.getByRole("link", { name: "In English" }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+
+  for (const path of ["/ka/privacy", "/ka/shipping-returns"]) {
+    expect((await page.goto(path))?.status(), path).toBe(200);
+  }
+});

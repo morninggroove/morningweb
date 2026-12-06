@@ -1,22 +1,32 @@
+import Link from "next/link";
 import { PageShell } from "./PageShell";
 
 export type LegalSection = { heading: string; text: string };
 
-// Privacy, Terms, Shipping & returns: plain sections in the site's text styles.
+// Privacy, Terms, Shipping & returns (English and Georgian): plain sections in the site's text
+// styles, with a link to the same page in the other language.
 export function LegalPage({
   title,
   updated,
   intro,
   sections,
+  other,
 }: {
   title: string;
-  updated: string;
+  updated: string; // "Last updated 7 December 2026", already in the page's language
   intro: string;
   sections: LegalSection[];
+  other: { href: string; label: string; lang: "en" | "ka" };
 }) {
   return (
     <PageShell title={title}>
-      <p className="m mu">{`Last updated ${updated}`}</p>
+      <p className="m mu">
+        {updated}
+        {" · "}
+        <Link href={other.href} hrefLang={other.lang} lang={other.lang} className="lgl">
+          {other.label}
+        </Link>
+      </p>
       <p className="art" style={{ margin: "24px 0 8px" }}>
         {intro}
       </p>
@@ -32,4 +42,9 @@ export function LegalPage({
   );
 }
 
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+// Heading ids; Georgian letters kept as they are (valid in ids).
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");

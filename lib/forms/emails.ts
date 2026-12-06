@@ -156,7 +156,7 @@ export function orderEmails(
     `Delivery: ${SHOP_TERMS.delivery}`,
     `Payment: ${SHOP_TERMS.payment}`,
     `Returns: ${SHOP_TERMS.withdrawal} Details and the withdrawal form: ${order.siteUrl}/shipping-returns`,
-    `Terms: ${order.siteUrl}/terms · Privacy: ${order.siteUrl}/privacy`,
+    `Terms: ${order.siteUrl}/terms · Privacy: ${order.siteUrl}/privacy · ქართულად: ${order.siteUrl}/ka/terms`,
     `Seller: ${traderLine()}`,
   ];
   return [

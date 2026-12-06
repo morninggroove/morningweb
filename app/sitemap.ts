@@ -16,6 +16,9 @@ const PAGES = [
   "/privacy",
   "/terms",
   "/shipping-returns",
+  "/ka/privacy",
+  "/ka/terms",
+  "/ka/shipping-returns",
 ];
 
 // Every public page, including each published event, artist, story and product.

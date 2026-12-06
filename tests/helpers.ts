@@ -52,7 +52,10 @@ async function addLegalLinks(page: Page) {
 
 export async function openNew(page: Page, route: string) {
   await page.goto(route);
-  await page.addStyleTag({ content: SAME_TEXT_RENDERING });
+  // The spam check widget is invisible (it only shows when Cloudflare asks for a click) and takes
+  // no space, but its hidden frame makes Chrome on Linux draw the page's text slightly differently.
+  // The prototype has no widget, so it's left out of the comparison.
+  await page.addStyleTag({ content: `${SAME_TEXT_RENDERING}.ts{display:none!important}` });
   await page.evaluate(() => document.fonts.ready);
 }
 

@@ -5,10 +5,19 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
   title: "Shipping & returns",
-  description: "Delivery, returns and faulty items for Morning Groove merch.",
+  description:
+    "Delivery across Georgia, cash on delivery, returns and faulty items for Morning Groove merch.",
   path: "/shipping-returns",
+  languages: { en: "/shipping-returns", ka: "/ka/shipping-returns" },
 });
 
 export default function Page() {
-  return <LegalPage title="Shipping & returns" updated={LEGAL_UPDATED} {...shipping} />;
+  return (
+    <LegalPage
+      title="Shipping & returns"
+      updated={`Last updated ${LEGAL_UPDATED}`}
+      other={{ href: "/ka/shipping-returns", label: "ქართულად", lang: "ka" }}
+      {...shipping}
+    />
+  );
 }

@@ -207,7 +207,7 @@ Flow: server creates the order → creates a payment session → redirect → ga
 
 ## 9. Domain, DNS and email setup (domains.ge → Cloudflare → Vercel)
 
-The nameservers at domains.ge already point to Cloudflare. Main address `https://www.morning-groove.com` (the bare domain redirects to it), DNS records to Vercel set to DNS only (grey cloud), email sending through Resend from `hello@morning-groove.com`, `hello@` forwarded to the team Gmail with Cloudflare Email Routing, DMARC, Supabase Auth on Resend SMTP, Turnstile for both hostnames. Exact steps: [GO-LIVE.md](GO-LIVE.md) §2–5.
+The nameservers at domains.ge already point to Cloudflare. Main address `https://morning-groove.com` (`www` redirects to it), DNS records to Vercel set to DNS only (grey cloud), email sending through Resend from `hello@morning-groove.com`, `hello@` forwarded to the team Gmail with Cloudflare Email Routing, DMARC, Supabase Auth on Resend SMTP, Turnstile for both hostnames. Exact steps: [GO-LIVE.md](GO-LIVE.md) §2–5.
 
 ---
 
@@ -341,14 +341,14 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 
 ## 13. Decisions (answered 7 December 2026)
 
-1. **Main address:** `https://www.morning-groove.com`; `morning-groove.com` redirects to it. Domain registered at domains.ge, DNS on Cloudflare.
+1. **Main address:** `https://morning-groove.com`; `www.morning-groove.com` redirects to it. Domain registered at domains.ge, DNS on Cloudflare.
 2. **Email:** everything goes to `infomorninggroove@gmail.com` (contact, bookings, orders, the contact address on the site). Site emails are sent from `Morning Groove <hello@morning-groove.com>` with replies to the Gmail (a service can't send as `@gmail.com`); `hello@` forwards to the Gmail.
 3. **Editor:** `infomorninggroove@gmail.com`.
 4. **Shipping:** anywhere in Georgia; the cost is confirmed by email before dispatch.
 5. **Payment:** cash on delivery. **Currency:** GEL (₾).
 6. **Returns:** 14 days from delivery, customer pays the direct return cost unless the item is faulty (Georgian consumer law).
 7. **Unconfirmed order requests** expire after 72 hours.
-8. **Seller / data controller:** Individual Entrepreneur Luka Japaridze. Pages published as written, following Georgian consumer and data protection law. Still needed: identification code and legal address (`content/legal.ts`, `TRADER`).
+8. **Seller / data controller:** Individual Entrepreneur Luka Japaridze, 4 Mtkvari Street, Mtskheta 3300, Georgia (`content/legal.ts`, `TRADER`; the identification code can be added there). Legal pages follow Georgian consumer and data protection law and exist in English and Georgian (`/ka/privacy`, `/ka/terms`, `/ka/shipping-returns`, text in `content/legal-ka.ts`; consumer law requires the pre-contract information in Georgian). The checkout and the order email link to the Georgian terms. A native speaker should read the Georgian text once.
 9. **Social links:** Instagram `morning__groove`, YouTube `@MorningGroove-br` (set by migration `20261207120000`, editable in Admin → Settings).
 10. **Content:** the site launches empty; the team loads content through the admin.
 11. **Not used:** Sentry, a separate staging project.

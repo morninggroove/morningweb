@@ -78,7 +78,13 @@ export function CheckoutView({ catalog }: { catalog: ProductDetail[] }) {
         <button className="btn p" type="submit" disabled={pending}>
           {t("ck_send")}
         </button>
-        <p className="m mu">{t("ck_note")}</p>
+        <p className="m mu">
+          {`${t("ck_note")} `}
+          {/* Consumer law: the terms must also be available in Georgian before ordering. */}
+          <Link className="lgl" href="/ka/terms" hrefLang="ka" lang="ka">
+            პირობები ქართულად
+          </Link>
+        </p>
       </form>
       <div>
         <div className="m sub">{t("ck_sum")}</div>

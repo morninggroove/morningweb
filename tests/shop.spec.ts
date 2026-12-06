@@ -15,6 +15,23 @@ async function withCart(page: Page) {
   }, CART);
 }
 
+// The site's checkout note also links to the Georgian terms (required by consumer law); the
+// prototype gets the same link so the rest of the page is compared as before.
+async function addGeorgianTermsLink(page: Page) {
+  await page.evaluate(() => {
+    const note = document.querySelector("form p.m.mu");
+    if (!note?.firstChild) return;
+    note.firstChild.textContent += " ";
+    const a = document.createElement("a");
+    a.href = "#";
+    a.lang = "ka";
+    a.style.textTransform = "none";
+    a.style.letterSpacing = "0.02em";
+    a.textContent = "პირობები ქართულად";
+    note.append(a);
+  });
+}
+
 const PAGES = [
   { name: "merch", route: "/merch", hash: "merch", cart: false },
   { name: "product", route: "/merch/logo-tee", hash: "product-demo-tee", cart: false },
@@ -32,6 +49,7 @@ for (const vp of WIDTHS) {
         if (p.cart) await withCart(page);
         const name = `shop-${p.name}-${vp.name}.png`;
         await openLegacySeeded(page, p.hash);
+        if (p.name === "checkout") await addGeorgianTermsLink(page);
         const baseline = await page.screenshot({ fullPage: true, animations: "disabled" });
         const file = testInfo.snapshotPath(name, { kind: "screenshot" });
         fs.mkdirSync(path.dirname(file), { recursive: true });
