@@ -2,7 +2,8 @@
 //   npm run editor:add -- name@example.com      creates the account if needed and makes it an editor
 //   npm run editor:remove -- name@example.com   removes editor rights (the account stays)
 // Uses NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SECRET_KEY and NEXT_PUBLIC_SITE_URL from .env.local, or
-// from the environment (to run it against staging/production, set those three for that project).
+// from the environment. Against production (asks before changing anything):
+//   node --env-file=.env.admin-production scripts/editor.mjs add name@your-domain
 import { createInterface } from "node:readline/promises";
 import nextEnv from "@next/env";
 import { createClient } from "@supabase/supabase-js";
