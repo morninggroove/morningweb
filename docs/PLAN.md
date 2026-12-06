@@ -230,7 +230,7 @@ Flow: server creates the order → creates a payment session → redirect → ga
 | Supabase | Supabase CLI (Docker) | Supabase project `mg-staging`   | Supabase project `mg-prod` |
 | Email    | Resend test mode      | Resend, internal addresses only | Resend, live               |
 
-Environment variables (set in Vercel, never committed): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `SENTRY_DSN`, `CRON_SECRET`, `TEAM_NOTIFY_EMAIL`, `SHOP_NOTIFY_EMAIL`.
+Environment variables (set in Vercel, never committed): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_SENTRY_DSN`, `CRON_SECRET`, `TEAM_NOTIFY_EMAIL`, `SHOP_NOTIFY_EMAIL`.
 
 **Accounts to create** (under a shared team email, not a personal one): GitHub org (exists), Vercel team, Supabase org, Cloudflare, Resend, Sentry.
 
@@ -334,6 +334,16 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Release 2 (payments)** plugs in at "confirmed → paid": the payment gateway's webhook will set `paid` instead of an editor.
 - **Decisions still open (§13):** shipping fee and area, and how customers pay for order requests. Until then shipping is 0 and the checkout note says payment and delivery are arranged by email. Also confirm the 72-hour expiry suits the team's response time.
 
+### Notes from building Phase 7
+
+- **Metadata** (`lib/seo.ts`): every page has a title, description, canonical address and share preview. Detail pages share their own poster, portrait, hero or product photo; other pages share `public/og.png` (drawn by `scripts/og-image.mjs` in the site's fonts, `npm run og`). Cart, checkout and the newsletter page are `noindex`.
+- **Search engines:** `sitemap.xml` lists every public page and published item; `robots.txt` keeps `/admin`, `/api`, cart, checkout and newsletter links out, and blocks Vercel preview deployments entirely. Structured data (JSON-LD): Organization + WebSite on the homepage, MusicEvent (dated events only; a start date is required), MusicGroup for artists, Article, Product with price in GEL and stock.
+- **Legal pages:** `/privacy`, `/terms`, `/shipping-returns` (text in `content/legal.ts`), linked from the footer. They are plain-English drafts: have them reviewed and add the legal entity before go-live (§13).
+- **Accessibility:** axe-core (WCAG 2.2 A/AA) runs on every public page at 375 and 1440 px in the Playwright suite; a "Skip to content" link appears on the first Tab; the menu returns focus to its button. One accepted exception: the dimmed "link to be added" social tiles (only while a social link is empty). Manual checks before go-live: whole site with keyboard only (Tab, Shift+Tab, Enter, Escape), VoiceOver on iPhone and macOS through home → event → booking form → checkout, and 200 % browser zoom.
+- **Performance:** Lighthouse CI (`lighthouserc.json`, mobile) on 10 key pages in GitHub Actions: performance ≥ 90 (85 on `/music`, whose record label fades in after 1 s by design), accessibility ≥ 95, best practices and SEO ≥ 90. Locally all are 100 except `/music` (90–92). Two changes made this possible without changing the look: the page fade runs only when moving between pages (not on the first page of a visit), and reveal-on-scroll blocks already on screen show before the scripts load.
+- **Security headers:** a Content-Security-Policy allowing only this site, Supabase, Cloudflare Turnstile and Sentry. Inline scripts are still allowed because the per-request nonce alternative would make every page dynamic (no prerendering); everything else (framing, plugins, other script hosts, form targets) is blocked. A Playwright test checks that the policy blocks nothing the site uses.
+- **Monitoring:** Vercel Web Analytics and Speed Insights (cookieless, no consent banner; only active on Vercel). Sentry (`instrumentation.ts`, `instrumentation-client.ts`) is off until `NEXT_PUBLIC_SENTRY_DSN` is set and collects errors only: no request bodies, cookies, query strings, database values, local variables or user details. Handled failures (emails, saves, orders) are reported through `lib/report.ts`. Source-map upload can be added with a Sentry auth token in Phase 8.
+
 ## 13. Decisions needed from the team (Release 1)
 
 1. **Primary domain** — apex or `www`? (Recommend apex.)
@@ -343,6 +353,7 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 5. **Who are the editors** — email addresses to add to `admins`.
 6. **Team inboxes** — which addresses (`hello@`, `booking@`, `shop@`) forward where.
 7. **Content** — real photos, artist bios, event history, product photos and prices, social links.
+8. **Legal pages** — legal entity name and address for Privacy / Terms, and a review of the drafts in `content/legal.ts` (data protection, returns).
 
 ---
 

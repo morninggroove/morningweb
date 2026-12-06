@@ -8,6 +8,7 @@ import { allowSubmission, clientIp } from "@/lib/forms/limits";
 import type { FormState } from "@/lib/forms/options";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 import { sessionClient } from "@/lib/supabase/server";
+import { reportError } from "@/lib/report";
 
 // Requesting a link needs no session (and must not touch cookies after the reply is sent).
 const authClient = () =>
@@ -51,7 +52,7 @@ export async function requestSignIn(_prev: FormState, formData: FormData): Promi
     });
     // Unknown addresses fail here on purpose (no sign-ups); nothing to report.
     if (error && error.status !== 422 && error.status !== 400)
-      console.error("Sign-in email failed:", error.code);
+      reportError("Sign-in email failed", error);
   });
   return { ok: true, message: SENT };
 }

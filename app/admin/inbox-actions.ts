@@ -3,6 +3,7 @@
 import { requireEditor } from "@/lib/admin/auth";
 import { INBOX, isInbox } from "@/lib/admin/inbox";
 import { refreshTags } from "@/lib/admin/refresh";
+import { reportError } from "@/lib/report";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,7 +29,7 @@ export async function setInboxStatus(
   if (error) {
     // The database refuses order status changes that go backwards (e.g. cancelled → paid).
     if (error.hint === "order_status_transition") return error.message;
-    console.error("Changing status failed", error.message);
+    reportError("Changing status failed", error);
     return "Could not change the status. Reload the page and try again.";
   }
   // Cancelling an order returns its items to stock.

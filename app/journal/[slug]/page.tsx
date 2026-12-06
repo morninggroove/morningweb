@@ -6,6 +6,8 @@ import { bg } from "@/components/content/util";
 import { t } from "@/content/copy";
 import { getArticles } from "@/lib/content";
 import { atLeastOne } from "@/lib/static-params";
+import { JsonLd } from "@/components/JsonLd";
+import { organization, pageMeta, siteUrl, summary } from "@/lib/seo";
 
 // The whole page depends on the slug, and the prototype had no loading states, so navigation
 // waits for the (prerendered) page instead of showing a placeholder first.
@@ -24,7 +26,16 @@ export async function generateMetadata({
   params,
 }: PageProps<"/journal/[slug]">): Promise<Metadata> {
   const { article } = await findArticle((await params).slug);
-  return article ? { title: article.title, description: article.subtitle || undefined } : {};
+  return article
+    ? pageMeta({
+        title: article.title,
+        description: summary(article.subtitle) ?? summary(article.body),
+        path: `/journal/${article.slug}`,
+        image: article.heroUrl,
+        imageAlt: article.title,
+        type: "article",
+      })
+    : {};
 }
 
 export default async function StoryPage({ params }: PageProps<"/journal/[slug]">) {
@@ -62,6 +73,19 @@ export default async function StoryPage({ params }: PageProps<"/journal/[slug]">
           </>
         ) : null}
       </div>
+      <JsonLd
+        data={{
+          "@type": "Article",
+          headline: article.title,
+          url: `${siteUrl()}/journal/${article.slug}`,
+          datePublished: article.date,
+          ...(article.subtitle ? { description: article.subtitle } : {}),
+          ...(article.heroUrl ? { image: [article.heroUrl] } : {}),
+          ...(article.author ? { author: { "@type": "Person", name: article.author } } : {}),
+          publisher: organization(),
+          inLanguage: "en",
+        }}
+      />
     </section>
   );
 }

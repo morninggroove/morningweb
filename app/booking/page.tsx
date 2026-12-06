@@ -6,9 +6,14 @@ import { bg } from "@/components/content/util";
 import { BookingForm, BookingFormFromUrl } from "@/components/forms/BookingForm";
 import { RequestBookingButton } from "@/components/forms/RequestBookingButton";
 import { t } from "@/content/copy";
+import { pageMeta } from "@/lib/seo";
 import { getArtists, type Artist } from "@/lib/content";
 
-export const metadata: Metadata = { title: t("booking") };
+export const metadata: Metadata = pageMeta({
+  title: t("booking"),
+  description: t("book_sub"),
+  path: "/booking",
+});
 
 // Artist card with booking actions (prototype `bkCard()`).
 function BookingArtistCard({ artist }: { artist: Artist }) {

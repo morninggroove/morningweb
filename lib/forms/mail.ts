@@ -1,5 +1,6 @@
 import "server-only";
 import { config } from "../config";
+import { reportError } from "@/lib/report";
 
 export type Mail = { to: string; subject: string; text: string; html: string; replyTo?: string };
 
@@ -55,5 +56,6 @@ export async function sendMail(mail: Mail): Promise<void> {
 // Saving the submission is what matters; an email failure is logged, not shown to the visitor.
 export async function sendAll(mails: Mail[]): Promise<void> {
   const results = await Promise.allSettled(mails.map(sendMail));
-  for (const r of results) if (r.status === "rejected") console.error(r.reason);
+  for (const r of results)
+    if (r.status === "rejected") reportError("Sending email failed", r.reason);
 }

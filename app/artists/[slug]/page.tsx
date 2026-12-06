@@ -8,6 +8,8 @@ import { bg } from "@/components/content/util";
 import { t } from "@/content/copy";
 import { getArtist, getArtists, getEvents, getTracks } from "@/lib/content";
 import { atLeastOne } from "@/lib/static-params";
+import { JsonLd } from "@/components/JsonLd";
+import { pageMeta, siteUrl, summary } from "@/lib/seo";
 
 // The whole page depends on the slug, and the prototype had no loading states, so navigation
 // waits for the (prerendered) page instead of showing a placeholder first.
@@ -21,7 +23,17 @@ export async function generateMetadata({
   params,
 }: PageProps<"/artists/[slug]">): Promise<Metadata> {
   const artist = await getArtist((await params).slug);
-  return artist ? { title: artist.name, description: artist.bio.slice(0, 160) || undefined } : {};
+  return artist
+    ? pageMeta({
+        title: artist.name,
+        description:
+          summary(artist.bio) ?? summary(`${artist.name} · ${artist.genres} · ${artist.origin}`),
+        path: `/artists/${artist.slug}`,
+        image: artist.portraitUrl,
+        imageAlt: artist.name,
+        type: "profile",
+      })
+    : {};
 }
 
 export default async function ArtistPage({ params }: PageProps<"/artists/[slug]">) {
@@ -73,6 +85,17 @@ export default async function ArtistPage({ params }: PageProps<"/artists/[slug]"
           </>
         ) : null}
       </div>
+      <JsonLd
+        data={{
+          "@type": "MusicGroup",
+          name: artist.name,
+          url: `${siteUrl()}/artists/${artist.slug}`,
+          ...(artist.genres ? { genre: artist.genres.split(/\s*,\s*/) } : {}),
+          ...(artist.bio ? { description: summary(artist.bio, 500) } : {}),
+          ...(artist.portraitUrl ? { image: artist.portraitUrl } : {}),
+          sameAs: [artist.soundcloudUrl, artist.youtubeUrl, artist.instagramUrl].filter(Boolean),
+        }}
+      />
     </section>
   );
 }
