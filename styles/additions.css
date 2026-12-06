@@ -23,3 +23,52 @@
 .ts div {
   display: contents;
 }
+
+/* Admin: grouped fields (images, lineup, variants) inside the prototype's .af form. */
+.imgf {
+  border: 1px solid var(--line);
+  padding: 14px;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.imgf legend {
+  padding: 0 6px;
+}
+.vrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 90px 1fr auto;
+  gap: 8px;
+  align-items: end;
+}
+.af small.fe,
+.af small.m.mu {
+  display: block;
+  margin-top: 2px;
+}
+.ar2 button[disabled] {
+  opacity: 0.35;
+}
+@media (max-width: 600px) {
+  .vrow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.ar2 .m .abtn {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  margin-left: 6px;
+}
+.ar2 .m .abtn:hover,
+.ar2 .m button:hover:not([disabled]) {
+  border-color: var(--or);
+  color: var(--or);
+}
+.tabs .chip {
+  min-height: 0;
+}
+.ar2 .m button {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}

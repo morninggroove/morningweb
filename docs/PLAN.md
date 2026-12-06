@@ -312,6 +312,18 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Booking:** "Request booking" preselects the artist via `/booking?artist=slug`; on the booking page it is a real button (as in the prototype) that scrolls to the form.
 - **Production setup needed:** Resend API key + verified domain (§9 step 5), Turnstile site key + secret for the domain (§9 step 9), `MAIL_FROM`, `TEAM_NOTIFY_EMAIL` (and optionally `BOOKING_NOTIFY_EMAIL`), `NEXT_PUBLIC_SITE_URL`. All listed in `.env.example`.
 
+### Notes from building Phase 5
+
+- **Sign-in:** email one-time link only (Supabase Auth, sign-ups off). The link opens `/admin/auth/confirm`, where a button signs in, so mail scanners can't use the link up. The login form answers the same for any address. Editors are added with `npm run editor:add` (creates a confirmed account, no invitation email).
+- **Protection in layers:** `proxy.ts` redirects signed-out visitors; every admin page, action and the CSV route call `requireEditor()`; the database's RLS allows writes only for rows in `admins`. Admin data is read and written with the editor's own session, never the secret key.
+- **Editing:** one field list per section (`lib/admin/sections.ts`, like the prototype's `SC`) drives a shared form and save action. Special editors: event lineup (ordered), product variants (sizes/colours/stock; ids kept so future order lines stay linked) and up to 3 product photos. Dates are entered in Tbilisi time (UTC+4).
+- **Images** are resized in the browser (max 2400 px, WebP) and uploaded straight to the `media` bucket with the editor's session; each has a description for screen readers.
+- **Publishing:** saves call `updateTag()`, so changes are live on the next page view. `/api/revalidate` (Vercel Cron every 10 minutes, `vercel.json`, `CRON_SECRET`) refreshes everything so scheduled items go live on time.
+- **Inbox:** messages / bookings with status, subscribers with unsubscribe, delete for spam or erasure requests, CSV export (formula-safe). Orders join the inbox in Phase 6.
+- **Kept from the prototype:** bulk past-event posters (now created as drafts to date and publish) and the YouTube import (`URL | Title | Artist | Genre`).
+- **Security review (independent agent), fixed:** Supabase Auth captcha (Turnstile) so its sign-in API can't be called directly to skip the spam check or probe for editors; sign-in email sent after the reply (no timing signal); 10-digit codes valid 15 minutes; session cookie HttpOnly, Secure in production, 7 days; uploads use one-time upload links from the server (no session in page scripts); baseline security headers (no framing, nosniff, HSTS, no referrer from sign-in links); site links validated in the database; `createMedia` checks the file exists; editor script refuses unconfirmed accounts and asks before changing a hosted project.
+- **Cache race:** a save refreshes its cache tags immediately and again 3 seconds later, so a page that was mid-render during the save can't keep old content until the 10-minute refresh.
+
 ## 13. Decisions needed from the team (Release 1)
 
 1. **Primary domain** — apex or `www`? (Recommend apex.)
