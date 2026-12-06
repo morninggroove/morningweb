@@ -10,8 +10,24 @@ export const WIDTHS = [
 
 const legacyFile = pathToFileURL(path.resolve(__dirname, "../legacy/index.html")).href;
 
+// Google Fonts returns different font files per platform (hinted files for Linux and Windows,
+// unhinted for macOS). next/font downloads the macOS files at build time, so the prototype must
+// request its fonts the same way or Linux CI compares two different font files.
+export const FONT_USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+
+export async function routeFontsLikeNextFont(page: Page) {
+  await page.route("https://fonts.googleapis.com/**", async (route) => {
+    const response = await route.fetch({
+      headers: { ...route.request().headers(), "user-agent": FONT_USER_AGENT },
+    });
+    await route.fulfill({ response });
+  });
+}
+
 // The prototype, opened from legacy/index.html, with the removed EN / GE toggle hidden.
 export async function openLegacy(page: Page, hash: string) {
+  await routeFontsLikeNextFont(page);
   await page.goto(`${legacyFile}#${hash}`);
   await page.addStyleTag({ content: ".lgt{display:none!important}" });
   await page.evaluate(() => document.fonts.ready);
