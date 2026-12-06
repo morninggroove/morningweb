@@ -38,6 +38,11 @@ products. Privacy, Terms and Shipping & returns pages. Automated accessibility c
 page, a skip link, Lighthouse in CI (mobile, ≥ 90). Content-Security-Policy, Vercel Web Analytics
 and Speed Insights (cookieless), and Sentry error reports when `NEXT_PUBLIC_SENTRY_DSN` is set.
 
+**Phase 8 (go live):** the code is ready; the remaining steps need the team's accounts and domain
+and are listed in order in [docs/GO-LIVE.md](docs/GO-LIVE.md). Production builds on Vercel stop if
+a setting is missing or still a test value (`scripts/check-env.mjs`), and
+`SMOKE_URL=https://<domain> npm run smoke` checks the deployed site.
+
 ## Run locally
 
 Requires Node 22 or newer and Docker (for the local database).

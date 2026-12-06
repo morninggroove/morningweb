@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-env.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -20,7 +20,9 @@
     "db:lint": "supabase db lint --level error",
     "db:types": "supabase gen types typescript --local > lib/supabase/database.types.ts",
     "editor:add": "node scripts/editor.mjs add",
-    "editor:remove": "node scripts/editor.mjs remove"
+    "editor:remove": "node scripts/editor.mjs remove",
+    "check:env": "node scripts/check-env.mjs",
+    "smoke": "playwright test --config playwright.smoke.config.ts"
   },
   "dependencies": {
     "@sentry/nextjs": "^11.23.0",

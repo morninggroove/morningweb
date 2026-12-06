@@ -4,6 +4,16 @@ import { defineConfig, devices } from "@playwright/test";
 // Tests read the same .env.local as the app (database keys, Mailpit address).
 loadEnvConfig(process.cwd());
 
+// The tests create and delete data: never let them near a hosted database.
+if (
+  !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "")
+) {
+  throw new Error(
+    `Tests only run against the local database, not ${process.env.NEXT_PUBLIC_SUPABASE_URL}. ` +
+      "Remove .env.production.local or other env overrides.",
+  );
+}
+
 // Runs against the production build: `npm run build` first, then `npm test`.
 // Needs the local Supabase with the demo seed (npm run db:start / db:reset).
 export default defineConfig({

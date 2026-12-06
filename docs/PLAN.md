@@ -344,6 +344,13 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Security headers:** a Content-Security-Policy allowing only this site, Supabase, Cloudflare Turnstile and Sentry. Inline scripts are still allowed because the per-request nonce alternative would make every page dynamic (no prerendering); everything else (framing, plugins, other script hosts, form targets) is blocked. A Playwright test checks that the policy blocks nothing the site uses.
 - **Monitoring:** Vercel Web Analytics and Speed Insights (cookieless, no consent banner; only active on Vercel). Sentry (`instrumentation.ts`, `instrumentation-client.ts`) is off until `NEXT_PUBLIC_SENTRY_DSN` is set and collects errors only: no request bodies, cookies, query strings, database values, local variables or user details. Handled failures (emails, saves, orders) are reported through `lib/report.ts`. Source-map upload can be added with a Sentry auth token in Phase 8.
 
+### Notes from preparing Phase 8
+
+- **Runbook:** [GO-LIVE.md](GO-LIVE.md), every step in order with who does it and how to check it.
+- **Safety nets:** a production build stops when settings are missing or still development values (`scripts/check-env.mjs`, run by `npm run build`; only strict when `VERCEL_ENV=production`). The Playwright suite refuses to run against anything but the local database. Production keys for scripts live in `.env.admin-production`, a name Next.js never loads by itself.
+- **Region:** Vercel functions in Frankfurt (`fra1`, `vercel.json`), next to the Supabase project, which should also be created in Frankfurt.
+- **Smoke test:** `SMOKE_URL=https://<domain> npm run smoke` (read-only; `SMOKE_WRITE=1` sends one real contact message).
+
 ## 13. Decisions needed from the team (Release 1)
 
 1. **Primary domain** — apex or `www`? (Recommend apex.)
