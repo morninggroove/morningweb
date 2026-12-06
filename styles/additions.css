@@ -1,0 +1,18 @@
+/*
+ * Styles the prototype did not need. Keep this small; the design system is styles/prototype.css.
+ */
+
+/* Page change: the prototype faded the page out and in on every navigation. */
+@keyframes mg-page-in {
+  from {
+    opacity: 0;
+  }
+}
+.page-in {
+  animation: mg-page-in 0.22s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+}

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { t } from "@/content/copy";
+import { getSettings } from "@/lib/content";
 import { NAV } from "@/lib/nav";
-import { SITE } from "@/lib/site";
 import { SocialLink } from "./SocialLink";
 
-export function Footer() {
+export async function Footer() {
+  const settings = await getSettings();
   return (
     <footer>
       <div className="w">
@@ -24,9 +25,9 @@ export function Footer() {
         </div>
         <div className="fl m">
           <div>
-            <SocialLink name="Instagram" url={SITE.instagram} />
-            <SocialLink name="YouTube" url={SITE.youtube} />
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            <SocialLink name="Instagram" url={settings.instagram} />
+            <SocialLink name="YouTube" url={settings.youtube} />
+            {settings.email ? <a href={`mailto:${settings.email}`}>{settings.email}</a> : null}
             <Link href="/partners">{t("partn")}</Link>
           </div>
         </div>

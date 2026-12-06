@@ -37,3 +37,26 @@ export async function openNew(page: Page, route: string) {
   await page.goto(route);
   await page.evaluate(() => document.fonts.ready);
 }
+
+// The prototype with its built-in demo data aligned to supabase/seed.sql, so the same content is
+// on both sides: the past event has a date and demo tracks link to YouTube. Its "demo content"
+// notes are hidden (the real site shows real or no content instead).
+export async function openLegacySeeded(page: Page, hash: string) {
+  await openLegacy(page, hash);
+  await page.evaluate(() => {
+    type Legacy = {
+      DEMO: { events: { date?: string }[]; music: { youtube?: string }[] };
+      render: () => void;
+    };
+    const w = window as unknown as Legacy;
+    w.DEMO.events[2].date = "2026-08-15T20:00";
+    // Prototype bug: fd() replaced the first "T" anywhere, so "TBA" showed as "· BA".
+    // The new site shows "TBA"; fix it here so the comparison covers everything else.
+    (w as unknown as { fd: (s: string) => string }).fd = (s) =>
+      String(s || "TBA").replace(/T(?=\d\d:)/, " · ");
+    w.DEMO.music.forEach((m) => (m.youtube = "https://www.youtube.com/"));
+    w.render();
+  });
+  await page.addStyleTag({ content: ".note{display:none!important}" });
+  await page.evaluate(() => document.fonts.ready);
+}
