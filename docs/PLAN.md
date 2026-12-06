@@ -225,14 +225,14 @@ Environment variables (set in Vercel, never committed): see [GO-LIVE.md](GO-LIVE
 
 ### Expected monthly cost (Release 1)
 
-| Service    | Plan                                                                               | Approx.              |
-| ---------- | ---------------------------------------------------------------------------------- | -------------------- |
-| Vercel     | **Pro** — Hobby is for non-commercial use only, and the site sells merch           | $20 / member         |
-| Supabase   | **Pro** for production (Free projects pause after a week idle and have no backups) | $25                  |
-| Cloudflare | Free (DNS, Email Routing, Turnstile)                                               | $0                   |
-| Resend     | Free up to 3,000 emails/month                                                      | $0 → $20             |
-| Domain     | domains.ge renewal                                                                 | yearly               |
-| **Total**  |                                                                                    | **≈ $45–65 / month** |
+| Service    | Plan                                                                                                                                           | Approx.              |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Vercel     | **Hobby** (free), team decision. Vercel's terms reserve Hobby for non-commercial use; move to Pro ($20/month) if Vercel asks or the shop grows | $0                   |
+| Supabase   | **Pro** for production (Free projects pause after a week idle and have no backups)                                                             | $25                  |
+| Cloudflare | Free (DNS, Email Routing, Turnstile)                                                                                                           | $0                   |
+| Resend     | Free up to 3,000 emails/month                                                                                                                  | $0 → $20             |
+| Domain     | domains.ge renewal                                                                                                                             | yearly               |
+| **Total**  |                                                                                                                                                | **≈ $45–65 / month** |
 
 ---
 
@@ -306,11 +306,11 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Protection in layers:** `proxy.ts` redirects signed-out visitors; every admin page, action and the CSV route call `requireEditor()`; the database's RLS allows writes only for rows in `admins`. Admin data is read and written with the editor's own session, never the secret key.
 - **Editing:** one field list per section (`lib/admin/sections.ts`, like the prototype's `SC`) drives a shared form and save action. Special editors: event lineup (ordered), product variants (sizes/colours/stock; ids kept so future order lines stay linked) and up to 3 product photos. Dates are entered in Tbilisi time (UTC+4).
 - **Images** are resized in the browser (max 2400 px, WebP) and uploaded straight to the `media` bucket with the editor's session; each has a description for screen readers.
-- **Publishing:** saves call `updateTag()`, so changes are live on the next page view. `/api/revalidate` (Vercel Cron every 10 minutes, `vercel.json`, `CRON_SECRET`) refreshes everything so scheduled items go live on time.
+- **Publishing:** saves call `updateTag()`, so changes are live on the next page view. `/api/revalidate` (Vercel Cron once a day, `vercel.json`, `CRON_SECRET`; pages also refresh themselves hourly) refreshes everything so scheduled items go live on time.
 - **Inbox:** messages / bookings with status, subscribers with unsubscribe, delete for spam or erasure requests, CSV export (formula-safe). Orders joined the inbox in Phase 6.
 - **Kept from the prototype:** bulk past-event posters (now created as drafts to date and publish) and the YouTube import (`URL | Title | Artist | Genre`).
 - **Security review (independent agent), fixed:** Supabase Auth captcha (Turnstile) so its sign-in API can't be called directly to skip the spam check or probe for editors; sign-in email sent after the reply (no timing signal); 10-digit codes valid 15 minutes; session cookie HttpOnly, Secure in production, 7 days; uploads use one-time upload links from the server (no session in page scripts); baseline security headers (no framing, nosniff, HSTS, no referrer from sign-in links); site links validated in the database; `createMedia` checks the file exists; editor script refuses unconfirmed accounts and asks before changing a hosted project.
-- **Cache race:** a save refreshes its cache tags immediately and again 3 seconds later, so a page that was mid-render during the save can't keep old content until the 10-minute refresh.
+- **Cache race:** a save refreshes its cache tags immediately and again 3 seconds later, so a page that was mid-render during the save can't keep old content until the next hourly refresh.
 
 ### Notes from building Phase 6
 
@@ -318,7 +318,7 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Order request** (`app/actions/orders.ts`): validate → Turnstile → rate limit → `place_order()` in the database, which in one transaction locks the chosen variants, checks stock, takes prices from the products table (never from the browser), reserves the stock and saves the order with its lines. Out-of-stock and removed items are refused with a clear message and the form keeps what was typed.
 - **Emails:** the shop (`SHOP_NOTIFY_EMAIL`, falling back to `TEAM_NOTIFY_EMAIL`; reply-to = customer) gets the full order; the customer gets the order number, items and total only (nothing they typed is sent to an unverified address). A mail outage never fails a saved order.
 - **Order status** only moves forward: requested → confirmed → paid → fulfilled, or cancelled from any open step. The database enforces this, records every change with the editor in `order_events`, and cancelling returns the stock. Orders can't be deleted or re-priced from the admin; the subtotal must always equal the lines.
-- **Abuse limits** (from the independent security review): at most 20 items per order; order requests nobody confirms within 72 hours are cancelled automatically by the 10-minute cron (stock returned), so fake orders can't keep products "sold out"; open orders are listed first in the admin and the CSV export is complete however many orders exist; lines are merged and locked in a fixed order so simultaneous orders can't deadlock. Accepted: the "not enough stock" message reveals that fewer than the requested quantity (max 10) are left.
+- **Abuse limits** (from the independent security review): at most 20 items per order; order requests nobody confirms within 72 hours are cancelled automatically by the daily cron (so after 72–96 hours) (stock returned), so fake orders can't keep products "sold out"; open orders are listed first in the admin and the CSV export is complete however many orders exist; lines are merged and locked in a fixed order so simultaneous orders can't deadlock. Accepted: the "not enough stock" message reveals that fewer than the requested quantity (max 10) are left.
 - **Release 2 (payments)** plugs in at "confirmed → paid": the payment gateway's webhook will set `paid` instead of an editor.
 - **Decisions still open (§13):** shipping fee and area, and how customers pay for order requests. Until then shipping is 0 and the checkout note says payment and delivery are arranged by email. Also confirm the 72-hour expiry suits the team's response time.
 
@@ -336,7 +336,7 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 
 - **Runbook:** [GO-LIVE.md](GO-LIVE.md), every step in order with who does it and how to check it.
 - **Safety nets:** a production build stops when settings are missing or still development values (`scripts/check-env.mjs`, run by `npm run build`; only strict when `VERCEL_ENV=production`). The Playwright suite refuses to run against anything but the local database. Production keys for scripts live in `.env.admin-production`, a name Next.js never loads by itself.
-- **Region:** Vercel functions in Frankfurt (`fra1`, `vercel.json`), next to the Supabase project, which should also be created in Frankfurt.
+- **Region:** the Supabase project was created in Ireland (eu-west-1), so Vercel functions run in Dublin (`dub1`, `vercel.json`) next to it.
 - **Smoke test:** `SMOKE_URL=https://<domain> npm run smoke` (read-only; `SMOKE_WRITE=1` sends one real contact message).
 
 ## 13. Decisions (answered 7 December 2026)

@@ -4,16 +4,16 @@ Step by step, in order. Each step says what to do and how to check it worked.
 
 **Our setup**
 
-|                                   |                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| Main address                      | `https://morning-groove.com` (`www.morning-groove.com` redirects to it)              |
-| Domain registrar                  | domains.ge, nameservers already on **Cloudflare** (DNS records empty)                |
-| Team inbox, editor, contact email | `infomorninggroove@gmail.com`                                                        |
-| Site emails sent from             | `Morning Groove <hello@morning-groove.com>`, replies go to the Gmail                 |
-| Sign-in emails sent from          | `Morning Groove <noreply@morning-groove.com>`                                        |
-| Hosting                           | Vercel (Pro), functions in Frankfurt                                                 |
-| Database                          | Supabase (Pro), project `mg-prod` in Frankfurt; no separate test project             |
-| Shop                              | delivery anywhere in Georgia, cost confirmed by email, cash on delivery, prices in ₾ |
+|                                   |                                                                                                                             |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Main address                      | `https://morning-groove.com` (`www.morning-groove.com` redirects to it)                                                     |
+| Domain registrar                  | domains.ge, nameservers already on **Cloudflare** (DNS records empty)                                                       |
+| Team inbox, editor, contact email | `infomorninggroove@gmail.com`                                                                                               |
+| Site emails sent from             | `Morning Groove <hello@morning-groove.com>`, replies go to the Gmail                                                        |
+| Sign-in emails sent from          | `Morning Groove <noreply@morning-groove.com>`                                                                               |
+| Hosting                           | Vercel (Pro), functions in Dublin (`dub1`)                                                                                  |
+| Database                          | Supabase (Pro), project `morninggroove's Project` (`shnfsaxezvytziscjetq`) in Ireland (eu-west-1); no separate test project |
+| Shop                              | delivery anywhere in Georgia, cost confirmed by email, cash on delivery, prices in ₾                                        |
 
 `<ref>` = the Supabase project reference (Supabase → Project Settings → General).
 Keep every password, API key and secret in a password manager. Never paste them into chat, issues
@@ -33,7 +33,7 @@ sender, and when they press Reply it goes to `infomorninggroove@gmail.com`.
 
 ## 1. Supabase (database, images, editor sign-in)
 
-1. supabase.com → New project → name `mg-prod`, region **Central EU (Frankfurt)**, Pro plan. Save the database password.
+1. Done: project `morninggroove's Project` (ref `shnfsaxezvytziscjetq`), region Ireland (eu-west-1). It should be on the **Pro** plan before launch (free projects pause when idle and have no backups).
 2. Create the database from this repo (on `main`):
    ```bash
    npx supabase login
@@ -62,7 +62,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
 ## 4. Vercel (hosting)
 
-1. vercel.com → Add New → Project → import the GitHub repository `morninggroove/morningweb`. Framework Next.js; keep the default build settings. The team must be on the **Pro** plan (the shop is commercial; Hobby is for non-commercial sites and runs cron jobs only once a day).
+1. vercel.com → Add New → Project → import the GitHub repository `morninggroove/morningweb`. Framework Next.js; keep the default build settings. The team is on the free **Hobby** plan (team decision): the cron job runs once a day, which Hobby allows. Note that Vercel's terms reserve Hobby for non-commercial use; if Vercel asks, or the shop grows, upgrade the team to Pro ($20/month) and nothing else changes.
 2. **Settings → Environment Variables**, environment **Production**:
 
    | Variable                               | Value                                        |
@@ -83,7 +83,7 @@ Cloudflare → Turnstile → Add widget: name "Morning Groove", hostnames `morni
 
 3. **Settings → Analytics**: enable Web Analytics and Speed Insights.
 4. **Deploy.** The build first runs `scripts/check-env.mjs`, which **stops a production deploy** if a variable above is missing or still a test value; the build log lists what to fix.
-5. Check: Settings → Cron Jobs lists `/api/revalidate` every 10 minutes; Settings → Functions shows region Frankfurt (`fra1`).
+5. Check: Settings → Cron Jobs lists `/api/revalidate` daily at 04:00 UTC (08:00 Tbilisi); Settings → Functions shows region Dublin (`dub1`), next to the database in Ireland.
 
 ## 5. Domain (Cloudflare → Vercel)
 

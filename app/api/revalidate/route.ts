@@ -4,9 +4,10 @@ import { CONTENT_TAGS } from "@/lib/cache-tags";
 import { adminClient } from "@/lib/supabase/admin";
 import { reportError } from "@/lib/report";
 
-// Refreshes all cached content. Called by Vercel Cron every 10 minutes (vercel.json), which is
-// what makes scheduled content appear on the public pages; editors' saves refresh instantly anyway.
-// It also cancels order requests left unanswered for 72 hours, returning their stock.
+// Refreshes all cached content and cancels order requests left unanswered for 72 hours (their
+// stock is returned). Called by Vercel Cron once a day at 04:00 UTC = 08:00 Tbilisi (vercel.json;
+// the free Hobby plan allows daily jobs). Editors' saves refresh pages instantly, and cached pages
+// refresh themselves hourly, so scheduled content still appears within about an hour.
 // Vercel sends "Authorization: Bearer <CRON_SECRET>".
 function authorized(header: string | null): boolean {
   const secret = process.env.CRON_SECRET;
