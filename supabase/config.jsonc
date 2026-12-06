@@ -250,7 +250,7 @@
     "captcha": {
       "enabled": true,
       "provider": "turnstile",
-      "secret": "1x0000000000000000000000000000000AA"
+      "secret": "1x0000000000000000000000000000000AA",
     },
 
     "email": {
