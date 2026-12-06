@@ -397,3 +397,47 @@ export async function getPartners(): Promise<Partner[]> {
   if (error) fail("partners", error);
   return data.map((p) => ({ name: p.name, url: p.url ?? "" }));
 }
+
+// ───────── shop ─────────
+
+export type VariantOption = { size: string; color: string; inStock: boolean };
+export type ProductDetail = Product & { body: string; images: string[]; variants: VariantOption[] };
+
+type CatalogRow = ProductRow & {
+  body: string;
+  product_variants: { size: string; color: string; in_stock: boolean; position: number }[];
+};
+
+// The whole published catalogue (small), used by the shop, product, cart and checkout pages.
+export async function getCatalog(): Promise<ProductDetail[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products", "media");
+  const { data, error } = await publicClient()
+    .from("products")
+    .select(
+      "slug, title, category, price_gel, body, product_variants(size, color, in_stock, position), product_images(position, media(path))",
+    )
+    .order("position")
+    .order("title");
+  if (error) fail("catalog", error);
+  return (data as unknown as CatalogRow[]).map((row) => {
+    const variants = [...row.product_variants]
+      .sort((a, b) => a.position - b.position)
+      .map((v) => ({ size: v.size, color: v.color, inStock: v.in_stock }));
+    const images = [...row.product_images]
+      .sort((a, b) => a.position - b.position)
+      .flatMap((x) => (x.media ? [mediaUrl(x.media.path)] : []));
+    return {
+      slug: row.slug,
+      title: row.title,
+      category: row.category,
+      price: Number(row.price_gel),
+      soldOut: !variants.some((v) => v.inStock),
+      imageUrl: images[0] ?? "",
+      body: row.body,
+      images,
+      variants,
+    };
+  });
+}

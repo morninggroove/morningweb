@@ -23,8 +23,13 @@ and the sender.
 **Phase 5 (admin) done:** editors sign in at `/admin` with an emailed one-time link and manage events
 (with lineup), artists, music, journal, partners, products (sizes, colours, stock), site links, and
 the inbox (messages, bookings, subscribers, CSV export). Image uploads, scheduled publishing, bulk
-poster upload and YouTube import. Saves show on the public site immediately. The shop pages
-(Phase 6) follow.
+poster upload and YouTube import. Saves show on the public site immediately.
+
+**Phase 6 (shop) done:** Merch with category filter, product pages (sizes, colours, quantity), cart
+and checkout. Checkout sends an **order request** (no online payment in Release 1): the database
+checks stock and prices, reserves the items and numbers the order (`MG-1001`); the shop and the
+customer get an email. Editors confirm, mark paid, fulfil or cancel orders in Admin → Orders
+(cancelling puts the items back in stock) and can download them as CSV.
 
 ## Run locally
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { InboxActions } from "@/components/admin/InboxActions";
 import { requireEditor } from "@/lib/admin/auth";
-import { INBOX, isInbox } from "@/lib/admin/inbox";
+import { INBOX, OPEN_ORDER, ORDER_NEXT, isInbox, isNew } from "@/lib/admin/inbox";
 import { toLocalInput } from "@/lib/admin/time";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
@@ -12,12 +12,24 @@ export function generateStaticParams() {
   return Object.keys(INBOX).map((kind) => ({ kind }));
 }
 
-type Item = Record<string, string | null> & { id: string };
+type OrderLine = {
+  product_title: string;
+  size: string;
+  color: string;
+  qty: number;
+  line_total_gel: number;
+};
+type Item = Record<string, string | null> & { id: string; order_items?: OrderLine[] };
+const gel = (n: unknown) => `${Number(n).toFixed(2).replace(/\.00$/, "")} ₾`;
 const when = (iso: string | null) => (iso ? toLocalInput(iso).replace("T", " · ") : "");
 const LABELS: Record<string, string> = {
   purpose: "Purpose",
   company: "Company",
   phone: "Phone",
+  address: "Address",
+  city: "City",
+  country: "Country",
+  note: "Note",
   event_date: "Event date",
   location: "Location",
   event_type: "Event type",
@@ -32,13 +44,22 @@ async function Inbox({ params }: PageProps<"/admin/inbox/[kind]">) {
   if (!isInbox(kind)) notFound();
   const def = INBOX[kind];
   const { supabase } = await requireEditor();
-  const { data } = await supabase
-    .from(kind)
-    .select(["id", ...def.columns].join(", "))
-    .order("created_at", { ascending: false })
-    .limit(500)
-    .throwOnError();
-  const items = data as unknown as Item[];
+  const columns = ["id", ...def.columns];
+  if (kind === "orders")
+    columns.push("order_items(product_title, size, color, qty, line_total_gel)");
+  const list = (statuses?: readonly string[]) => {
+    const q = supabase.from(kind).select(columns.join(", "));
+    return (statuses ? q.in("status" as never, statuses as never) : q)
+      .order("created_at", { ascending: false })
+      .limit(500)
+      .throwOnError();
+  };
+  // Orders still to handle come first, however many closed ones there are.
+  const results =
+    kind === "orders"
+      ? await Promise.all([list(OPEN_ORDER), list(["fulfilled", "cancelled"])])
+      : [await list()];
+  const items = results.flatMap((r) => r.data) as unknown as Item[];
 
   return (
     <>
@@ -52,7 +73,10 @@ async function Inbox({ params }: PageProps<"/admin/inbox/[kind]">) {
         <div key={x.id} className="ar2" style={{ alignItems: "flex-start" }}>
           <div style={{ flex: "1 1 420px", display: "grid", gap: 4 }}>
             <div className="m">
-              <span className={x.status === "new" ? "ac" : "mu"}>{when(x.created_at)}</span>
+              <span className={isNew(x.status) ? "ac" : "mu"}>{when(x.created_at)}</span>
+              {kind === "orders" ? (
+                <span>{` · MG-${x.number} · ${gel(x.total_gel)} · ${x.status}`}</span>
+              ) : null}
               {kind === "subscribers" ? (
                 <span className="mu">
                   {x.unsubscribed_at
@@ -67,6 +91,11 @@ async function Inbox({ params }: PageProps<"/admin/inbox/[kind]">) {
             {kind === "messages" ? (
               <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{x.message}</p>
             ) : null}
+            {x.order_items?.map((l, i) => (
+              <div key={i}>
+                {`${l.qty} × ${l.product_title}${l.size || l.color ? ` (${[l.size, l.color].filter(Boolean).join(" / ")})` : ""} · ${gel(l.line_total_gel)}`}
+              </div>
+            ))}
             {def.columns
               .filter((c) => LABELS[c] && x[c])
               .map((c) => (
@@ -80,11 +109,20 @@ async function Inbox({ params }: PageProps<"/admin/inbox/[kind]">) {
             kind={kind}
             id={x.id}
             status={x.status ?? undefined}
-            statuses={def.statuses}
+            statuses={
+              kind === "orders"
+                ? [String(x.status), ...(ORDER_NEXT[String(x.status)] ?? [])]
+                : def.statuses
+            }
             label={
-              kind === "subscribers" ? String(x.email) : `the ${kind.slice(0, -1)} from ${x.name}`
+              kind === "subscribers"
+                ? String(x.email)
+                : kind === "orders"
+                  ? `order MG-${x.number}`
+                  : `the ${kind.slice(0, -1)} from ${x.name}`
             }
             canUnsubscribe={kind === "subscribers" && !x.unsubscribed_at}
+            canDelete={kind !== "orders"}
           />
         </div>
       ))}

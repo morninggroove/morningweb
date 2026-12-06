@@ -14,6 +14,7 @@ export const config = {
   mailFrom: () => required("MAIL_FROM"), // "Morning Groove <hello@your-domain>"
   teamEmail: () => required("TEAM_NOTIFY_EMAIL"), // contact messages
   bookingEmail: () => process.env.BOOKING_NOTIFY_EMAIL || required("TEAM_NOTIFY_EMAIL"),
+  shopEmail: () => process.env.SHOP_NOTIFY_EMAIL || required("TEAM_NOTIFY_EMAIL"), // order requests
   turnstileSecret: () => {
     const secret = required("TURNSTILE_SECRET_KEY");
     // The live site must never run with a key that lets every bot through.

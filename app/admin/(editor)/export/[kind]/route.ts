@@ -9,20 +9,50 @@ function cell(v: unknown): string {
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+type Line = {
+  product_title: string;
+  size: string;
+  color: string;
+  qty: number;
+  unit_price_gel: number;
+};
+
+// "2 × Logo Tee (M / Black) @ 60; 1 × Tote"
+const orderItems = (lines: unknown) =>
+  ((lines as Line[] | null) ?? [])
+    .map((l) => {
+      const options = [l.size, l.color].filter(Boolean).join(" / ");
+      return `${l.qty} × ${l.product_title}${options ? ` (${options})` : ""} @ ${l.unit_price_gel}`;
+    })
+    .join("; ");
+
 export async function GET(_req: Request, { params }: RouteContext<"/admin/export/[kind]">) {
   const { kind } = await params;
   if (!isInbox(kind)) return new Response("Not found", { status: 404 });
   const { supabase } = await requireEditor();
   const cols = INBOX[kind].columns;
-  const { data, error } = await supabase
-    .from(kind)
-    .select(cols.join(", "))
-    .order("created_at", { ascending: false });
-  if (error) return new Response("Export failed", { status: 500 });
-  const rows = (data as unknown as Record<string, unknown>[]).map((r) =>
-    cols.map((c) => cell(r[c])).join(","),
+  const orders = kind === "orders";
+  const select = orders
+    ? `${cols.join(", ")}, order_items(product_title, size, color, qty, unit_price_gel)`
+    : cols.join(", ");
+  // In pages: the database API returns at most 1000 rows per request.
+  const data: Record<string, unknown>[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: page, error } = await supabase
+      .from(kind)
+      .select(select)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(from, from + 999);
+    if (error) return new Response("Export failed", { status: 500 });
+    data.push(...(page as unknown as Record<string, unknown>[]));
+    if (page.length < 1000) break;
+  }
+  const header = orders ? [...cols, "items"] : [...cols];
+  const rows = data.map((r) =>
+    header.map((c) => cell(c === "items" ? orderItems(r.order_items) : r[c])).join(","),
   );
-  const csv = `﻿${[cols.join(","), ...rows].join("\r\n")}\r\n`; // BOM so Excel reads UTF-8
+  const csv = `﻿${[header.join(","), ...rows].join("\r\n")}\r\n`; // BOM so Excel reads UTF-8
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",

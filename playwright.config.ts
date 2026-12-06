@@ -21,11 +21,15 @@ export default defineConfig({
     reducedMotion: "reduce",
   },
   // Visual comparisons need the pristine demo seed, so they run before the tests that change
-  // data (forms, admin). Admin tests delete what they create.
+  // data (forms, admin, checkout). Those tests delete what they create.
   projects: [
     { name: "refresh", testMatch: /refresh\.setup\.ts/ },
-    { name: "site", testMatch: /(shell|pages|navigation|ip)\.spec\.ts/, dependencies: ["refresh"] },
-    { name: "changes-data", testMatch: /(forms|admin)\.spec\.ts/, dependencies: ["site"] },
+    {
+      name: "site",
+      testMatch: /(shell|pages|shop|navigation|ip)\.spec\.ts/,
+      dependencies: ["refresh"],
+    },
+    { name: "changes-data", testMatch: /(forms|admin|checkout)\.spec\.ts/, dependencies: ["site"] },
   ],
   webServer: {
     command: "npm run start -- -p 3200",
