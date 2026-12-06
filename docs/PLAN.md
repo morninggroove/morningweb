@@ -336,7 +336,7 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 
 - **Runbook:** [GO-LIVE.md](GO-LIVE.md), every step in order with who does it and how to check it.
 - **Safety nets:** a production build stops when settings are missing or still development values (`scripts/check-env.mjs`, run by `npm run build`; only strict when `VERCEL_ENV=production`). The Playwright suite refuses to run against anything but the local database. Production keys for scripts live in `.env.admin-production`, a name Next.js never loads by itself.
-- **Region:** Vercel functions in Frankfurt (`fra1`, `vercel.json`), next to the Supabase project, which should also be created in Frankfurt.
+- **Region:** the Supabase project was created in Ireland (eu-west-1), so Vercel functions run in Dublin (`dub1`, `vercel.json`) next to it.
 - **Smoke test:** `SMOKE_URL=https://<domain> npm run smoke` (read-only; `SMOKE_WRITE=1` sends one real contact message).
 
 ## 13. Decisions (answered 7 December 2026)
