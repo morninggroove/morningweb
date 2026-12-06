@@ -19,8 +19,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run format:check
 
-      # Local Supabase with migrations and demo seed. Database, auth, API and storage only.
-      - run: npx supabase start -x studio,realtime,mailpit,logflare,vector,imgproxy,edge-runtime,supavisor
+      # Local Supabase with migrations and demo seed: database, auth, API, storage and the
+      # Mailpit inbox (form emails in the end-to-end tests).
+      - run: npx supabase start -x studio,realtime,logflare,vector,imgproxy,edge-runtime,supavisor
       - name: Lint database functions
         run: npx supabase db lint --level error
       - name: Database access rules and constraints
@@ -35,6 +36,9 @@ jobs:
             | grep -E '^(API_URL|PUBLISHABLE_KEY|SECRET_KEY)=' \
             | sed -E 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/; s/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/; s/^SECRET_KEY=/SUPABASE_SECRET_KEY=/' \
             > .env.local
+          # Local mail inbox and Cloudflare's public Turnstile test keys (see .env.example).
+          grep -E '^(MAILPIT_URL|MAIL_FROM|TEAM_NOTIFY_EMAIL|NEXT_PUBLIC_TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY|RATE_LIMIT_SECRET)=' .env.example >> .env.local
+          echo 'NEXT_PUBLIC_SITE_URL=http://localhost:3200' >> .env.local
 
       - run: npm run build
       - run: npx playwright install --with-deps chromium

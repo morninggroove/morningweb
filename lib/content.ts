@@ -384,3 +384,20 @@ export async function getSettings(): Promise<Settings> {
     email: str(byKey.contact?.email),
   };
 }
+
+// ───────── partners ─────────
+
+export type Partner = { name: string; url: string };
+
+export async function getPartners(): Promise<Partner[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("partners");
+  const { data, error } = await publicClient()
+    .from("partners")
+    .select("name, url")
+    .order("position")
+    .order("name");
+  if (error) fail("partners", error);
+  return data.map((p) => ({ name: p.name, url: p.url ?? "" }));
+}

@@ -1,6 +1,11 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
 
+// Tests read the same .env.local as the app (database keys, Mailpit address).
+loadEnvConfig(process.cwd());
+
 // Runs against the production build: `npm run build` first, then `npm test`.
+// Needs the local Supabase with the demo seed (npm run db:start / db:reset).
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
@@ -16,6 +21,8 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run start -- -p 3200",
+    // Tests submit many forms from one address; the real limit is covered by database tests.
+    env: { FORM_RATE_LIMIT_PER_10MIN: "1000" },
     url: "http://localhost:3200",
     reuseExistingServer: false,
     timeout: 120_000,

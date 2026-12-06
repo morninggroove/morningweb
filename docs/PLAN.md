@@ -303,6 +303,15 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 - **Fonts:** `next/font`'s metric-adjusted fallback is off, so symbols the fonts lack (→ ↗ ● ₾) render as in the prototype.
 - **Detail pages** use `instant = false`: navigation waits for the prerendered page rather than showing a loading placeholder the prototype never had.
 
+### Notes from building Phase 4
+
+- **Flow for every public form:** validate (zod, same limits as the database) → Cloudflare Turnstile check → rate limit (5 per form per visitor per 10 minutes; visitor addresses are stored only as SHA-256 hashes) → save with the secret key → email the team (reply-to = sender) and a confirmation to the sender. An email failure is logged, never lost: the submission is already saved and visible in the admin inbox (Phase 5).
+- **Newsletter** is double opt-in: the email links to `/newsletter/confirm`, where a button (not the page load) confirms, so mail-system link scanners can't subscribe people. The form never reveals whether an address is already on the list.
+- **Email transport:** Resend when `RESEND_API_KEY` is set; otherwise the local Mailpit inbox that `supabase start` runs. Plain HTML templates in `lib/forms/emails.ts` (no extra dependency).
+- **Turnstile** is invisible unless Cloudflare wants an interaction; its wrappers take no space in the form, so the design is unchanged. Development and CI use Cloudflare's public test keys.
+- **Booking:** "Request booking" preselects the artist via `/booking?artist=slug`; on the booking page it is a real button (as in the prototype) that scrolls to the form.
+- **Production setup needed:** Resend API key + verified domain (§9 step 5), Turnstile site key + secret for the domain (§9 step 9), `MAIL_FROM`, `TEAM_NOTIFY_EMAIL` (and optionally `BOOKING_NOTIFY_EMAIL`), `NEXT_PUBLIC_SITE_URL`. All listed in `.env.example`.
+
 ## 13. Decisions needed from the team (Release 1)
 
 1. **Primary domain** — apex or `www`? (Recommend apex.)

@@ -14,7 +14,11 @@ tests and generated types.
 
 **Phase 3 (public pages) done:** full homepage, Events, Music (turntable, filters, search), Artists,
 Journal, and event / artist / story pages, all reading from Supabase and pixel-identical to the
-prototype. Forms (Phase 4), admin (Phase 5) and the shop pages (Phase 6) follow.
+prototype.
+
+**Phase 4 (forms) done:** contact, partners, booking and newsletter (double opt-in) forms. Each is
+validated, spam-checked (Cloudflare Turnstile), rate-limited, saved to Supabase, and emails the team
+and the sender. Admin (Phase 5) and the shop pages (Phase 6) follow.
 
 ## Run locally
 
@@ -28,6 +32,9 @@ npm run dev -- -p 3100
 ```
 
 Open http://localhost:3100. Supabase Studio (database browser) runs at http://127.0.0.1:54323.
+
+Emails sent by the forms locally land in Mailpit at http://127.0.0.1:54324 (nothing leaves your
+machine). Locally the spam check uses Cloudflare's public test keys, which always pass.
 
 ## Database
 

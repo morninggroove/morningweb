@@ -16,3 +16,10 @@
     animation: none;
   }
 }
+
+/* Turnstile widget: its wrappers take no space in the form grid (no extra gap) while it is
+   invisible. If Cloudflare shows a challenge, its iframe becomes a normal row of the form. */
+.ts,
+.ts div {
+  display: contents;
+}

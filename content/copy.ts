@@ -1,7 +1,7 @@
 // English UI copy, extracted verbatim from the prototype (legacy/index.html, T.en).
 // Editable site text (socials, contact email, homepage lines) moves to Supabase site_settings in Phase 2.
 
-export const copy = {
+const prototype = {
   ab1: "Morning Groove is a cultural platform for electronic music, rooted in Georgia and built for the world.",
   ab2: "We connect artists, locations and a loyal community through carefully curated events, and we record, film and write about every one of them. Quality and taste over volume.",
   about: "About",
@@ -198,6 +198,21 @@ export const copy = {
   yt_d: "Full DJ sets, sessions and event films.",
   yt_h: "Watch the sets",
 } as const;
+
+// Text added for the production site (not in the prototype), and prototype notes replaced.
+const additions = {
+  b_note: "We reply to every inquiry by email.",
+  sub_ok: "Almost there. Check your inbox and confirm your subscription.",
+  sub_h: "Newsletter",
+  sub_confirm: "Confirm your subscription to the Morning Groove newsletter.",
+  sub_confirm_btn: "Confirm subscription",
+  sub_done: "You are subscribed. Welcome to the groove.",
+  sub_invalid: "This confirmation link is invalid or has already been used.",
+  err_human: "Please wait a moment for the security check, then try again.",
+  err_rate: "Too many attempts. Please wait a few minutes and try again.",
+} as const;
+
+export const copy = { ...prototype, ...additions } as const;
 
 export type CopyKey = keyof typeof copy;
 
