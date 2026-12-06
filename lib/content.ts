@@ -1,7 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicClient } from "./supabase/public";
-import { supabaseUrl } from "./supabase/env";
+import { mediaUrl } from "./media-url";
+
+export { mediaUrl };
 
 // Cached reads of published content. Row level security decides what is visible.
 // Each query is tagged by table so the admin (Phase 5) can refresh pages instantly with
@@ -72,12 +74,6 @@ export type Product = {
 export type Settings = { instagram: string; youtube: string; soundcloud: string; email: string };
 
 // ───────── helpers ─────────
-
-export function mediaUrl(path: string | null | undefined): string {
-  if (!path) return "";
-  const encoded = path.split("/").map(encodeURIComponent).join("/");
-  return `${supabaseUrl()}/storage/v1/object/public/media/${encoded}`;
-}
 
 // The site is in Georgia, so times are shown in Tbilisi time whatever the server's timezone.
 const dateParts = new Intl.DateTimeFormat("en-CA", {

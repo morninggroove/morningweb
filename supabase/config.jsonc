@@ -228,7 +228,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 30, // local only; hosted projects use their own SMTP limits
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -244,11 +244,14 @@
     },
 
     // Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-    // "captcha": {
-    //   "enabled": true,
-    //   "provider": "hcaptcha",
-    //   "secret": ""
-    // },
+    // Sign-in requests must carry a Cloudflare Turnstile token, also when Supabase's auth API is
+    // called directly. Locally: Cloudflare's public always-pass test secret. Hosted projects: set
+    // the real Turnstile secret under Authentication → Attack Protection.
+    "captcha": {
+      "enabled": true,
+      "provider": "turnstile",
+      "secret": "1x0000000000000000000000000000000AA",
+    },
 
     "email": {
       // Allow/disallow the email provider. When false, users can't sign up or sign in with email.
@@ -267,9 +270,9 @@
       // Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
       "max_frequency": "1s",
       // Number of characters used in the email OTP.
-      "otp_length": 6,
+      "otp_length": 10, // long codes: the emailed link also carries a guessable code
       // Number of seconds before the email OTP expires (defaults to 1 hour).
-      "otp_expiry": 3600,
+      "otp_expiry": 900, // sign-in links expire after 15 minutes
 
       // Use a production-ready SMTP server
       // "smtp": {
@@ -282,13 +285,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Admin sign-in emails link to /admin/auth/confirm with a one-time token hash.
+      // Set the same templates in the hosted projects (Authentication → Emails).
+      "template": {
+        "magic_link": {
+          "subject": "Sign in to Morning Groove",
+          "content_path": "./supabase/templates/magic_link.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

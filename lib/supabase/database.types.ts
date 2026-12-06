@@ -481,6 +481,9 @@ isOneToOne: false
                            },
 "is_live":
 { Args: { "publish_at": string,"status": Database["public"]['Enums']["pub_status"] }; Returns: boolean
+                           },
+"settings_value_ok":
+{ Args: { "p_key": string,"p_value": Json }; Returns: boolean
                            }
           }
           Enums: {

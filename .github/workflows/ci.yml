@@ -37,7 +37,7 @@ jobs:
             | sed -E 's/^API_URL=/NEXT_PUBLIC_SUPABASE_URL=/; s/^PUBLISHABLE_KEY=/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=/; s/^SECRET_KEY=/SUPABASE_SECRET_KEY=/' \
             > .env.local
           # Local mail inbox and Cloudflare's public Turnstile test keys (see .env.example).
-          grep -E '^(MAILPIT_URL|MAIL_FROM|TEAM_NOTIFY_EMAIL|NEXT_PUBLIC_TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY|RATE_LIMIT_SECRET)=' .env.example >> .env.local
+          grep -E '^(MAILPIT_URL|MAIL_FROM|TEAM_NOTIFY_EMAIL|NEXT_PUBLIC_TURNSTILE_SITE_KEY|TURNSTILE_SECRET_KEY|RATE_LIMIT_SECRET|CRON_SECRET)=' .env.example >> .env.local
           echo 'NEXT_PUBLIC_SITE_URL=http://localhost:3200' >> .env.local
 
       - run: npm run build

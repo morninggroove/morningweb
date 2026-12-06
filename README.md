@@ -18,7 +18,13 @@ prototype.
 
 **Phase 4 (forms) done:** contact, partners, booking and newsletter (double opt-in) forms. Each is
 validated, spam-checked (Cloudflare Turnstile), rate-limited, saved to Supabase, and emails the team
-and the sender. Admin (Phase 5) and the shop pages (Phase 6) follow.
+and the sender.
+
+**Phase 5 (admin) done:** editors sign in at `/admin` with an emailed one-time link and manage events
+(with lineup), artists, music, journal, partners, products (sizes, colours, stock), site links, and
+the inbox (messages, bookings, subscribers, CSV export). Image uploads, scheduled publishing, bulk
+poster upload and YouTube import. Saves show on the public site immediately. The shop pages
+(Phase 6) follow.
 
 ## Run locally
 
@@ -49,14 +55,35 @@ The schema lives in `supabase/migrations/`, demo content in `supabase/seed.sql` 
 | `npm run db:stop`  | Stop the local stack                                          |
 
 Access in one line: visitors read published content only; forms and orders are written by the server
-with the secret key; editors (rows in `admins`) manage everything. Make yourself an editor locally:
-
-```sql
-insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
-```
+with the secret key; editors (rows in `admins`) manage everything.
 
 To change the schema, add a new file with `npx supabase migration new <name>`, never edit a migration
 that has been applied to staging or production.
+
+## Admin
+
+Editors sign in at `/admin` with their email; the sign-in link arrives by email (locally in Mailpit).
+There are no passwords and no self sign-up. Manage editors with:
+
+```bash
+npm run editor:add -- name@example.com
+```
+
+```bash
+npm run editor:remove -- name@example.com
+```
+
+These use `.env.local`. For staging or production, run them with that project's
+`NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `NEXT_PUBLIC_SITE_URL` set in the environment.
+
+Hosted Supabase projects also need, under Authentication (the local equivalents are in
+`supabase/config.jsonc`):
+
+- Site URL = the site's address; sign-ups off.
+- Email template "Magic link" from `supabase/templates/magic_link.html`; email OTP length 10 and
+  expiry 900 seconds.
+- Attack Protection → captcha: Turnstile with the same secret as `TURNSTILE_SECRET_KEY`.
+- Custom SMTP (Resend), so sign-in emails come from your domain.
 
 ## Checks
 
@@ -69,7 +96,9 @@ npm run db:test
 ```
 
 `npm test` runs Playwright on port 3200 against the production build and needs the local database
-with the demo seed (`npm run db:start`, `npm run db:reset`). The visual tests open the prototype
+with the demo seed (`npm run db:start`, `npm run db:reset`). Tests run in order: refresh the cache →
+public site and visual tests → tests that change data (forms, admin), which clean up after
+themselves. The visual tests open the prototype
 (`legacy/index.html`, its demo data aligned to the seed) and the new site side by side and fail on
 any differing pixel, for every content page plus header, menu and footer, at 375, 768 and 1440px.
 First run: `npx playwright install chromium`.
@@ -87,7 +116,10 @@ target for later phases (not committed; regenerate any time).
 | `lib/`                 | Cached content queries, Supabase clients and types, navigation, cart |
 | `supabase/`            | Config, migrations, demo seed, database tests                        |
 | `styles/prototype.css` | Design system, ported verbatim from the prototype. Change with care. |
-| `styles/additions.css` | The few styles the prototype didn't have (page fade)                 |
+| `styles/additions.css` | The few styles the prototype didn't have (page fade, admin fields)   |
 | `legacy/index.html`    | The original single-file prototype, kept as the design reference     |
 | `docs/`                | Plan; `supabase-schema.sql` is the superseded v1 draft               |
-| `tests/`               | Playwright navigation and visual tests                               |
+| `app/admin/`           | Admin: sign-in, editors' pages and actions                           |
+| `proxy.ts`             | Sends signed-out visitors of /admin to the sign-in page              |
+| `scripts/`             | Editor management, golden screenshots                                |
+| `tests/`               | Playwright visual, form and admin tests                              |

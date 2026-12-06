@@ -42,3 +42,16 @@ test("unknown page shows 404", async ({ page }) => {
   expect(res?.status()).toBe(404);
   await expect(page.locator("main h1")).toHaveText("404");
 });
+
+test("security headers are sent on every page", async ({ request }) => {
+  for (const path of ["/", "/admin/login"]) {
+    const h = (await request.get(path)).headers();
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(h["referrer-policy"], path).toBeTruthy();
+  }
+  const confirm = (await request.get("/admin/auth/confirm?token_hash=x")).headers();
+  expect(confirm["referrer-policy"]).toBe("no-referrer");
+  expect(confirm["cache-control"]).toContain("no-store");
+});

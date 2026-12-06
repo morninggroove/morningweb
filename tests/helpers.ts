@@ -29,14 +29,20 @@ export async function routeFontsLikeNextFont(page: Page) {
 export async function openLegacy(page: Page, hash: string) {
   await routeFontsLikeNextFont(page);
   await page.goto(`${legacyFile}#${hash}`);
-  await page.addStyleTag({ content: ".lgt{display:none!important}" });
+  await page.addStyleTag({ content: `.lgt{display:none!important}${SAME_TEXT_RENDERING}` });
   await page.evaluate(() => document.fonts.ready);
 }
 
 export async function openNew(page: Page, route: string) {
   await page.goto(route);
+  await page.addStyleTag({ content: SAME_TEXT_RENDERING });
   await page.evaluate(() => document.fonts.ready);
 }
+
+// macOS Chrome may switch text between subpixel and greyscale smoothing depending on how layers
+// get composited (the fixed grain overlay), which varies between runs. Screenshots of both sides
+// use greyscale smoothing so only real differences show. (No effect on Linux CI.)
+const SAME_TEXT_RENDERING = "*{-webkit-font-smoothing:antialiased!important}";
 
 // The prototype with its built-in demo data aligned to supabase/seed.sql, so the same content is
 // on both sides: the past event has a date and demo tracks link to YouTube. Its "demo content"

@@ -2,7 +2,7 @@
 -- Runs against the seeded local database inside a transaction that is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(43);
+select plan(45);
 
 -- ───────── Fixtures (created as the table owner, so RLS does not apply here) ─────────
 insert into auth.users (id, email, aud, role) values
@@ -88,7 +88,8 @@ set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a1", 
 select is((select count(*)::int from public.artists where slug = 't-draft'), 1, 'editor: sees drafts');
 select is((select count(*)::int from public.messages where email = 'ana@example.com' and message = 'Hello'), 1,
   'editor: reads inbox');
-select is((select count(*)::int from public.admins), 1, 'editor: sees editor list');
+select ok((select count(*) from public.admins where user_id = '00000000-0000-0000-0000-0000000000a1') = 1,
+  'editor: sees editor list');
 select lives_ok($$ insert into public.artists (slug, name) values ('t-new', 'New Artist') $$, 'editor: creates content');
 select lives_ok($$ update public.orders set status = 'confirmed' where id = '00000000-0000-0000-0000-0000000000c1' $$,
   'editor: updates order status');
@@ -110,6 +111,10 @@ select throws_ok($$ insert into public.subscribers (email) values ('support<a@ev
 select is((select total_gel from public.orders where id = '00000000-0000-0000-0000-0000000000c1'), 65.00::numeric,
   'order total = subtotal + shipping');
 select is((select public from storage.buckets where id = 'media'), true, 'media bucket exists and is public');
+select throws_ok($$ update public.site_settings set value = '{"instagram": "javascript:alert(1)"}' where key = 'social' $$,
+  '23514', null, 'site links must be http(s)');
+select lives_ok($$ update public.site_settings set value = '{"instagram": "https://instagram.com/x", "youtube": ""}' where key = 'social' $$,
+  'normal site links are accepted');
 select throws_ok($$ insert into public.tracks (slug, title, status) values ('t-nolink', 'x', 'published') $$, '23514', null,
   'published track needs a YouTube or SoundCloud link');
 
