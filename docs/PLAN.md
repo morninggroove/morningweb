@@ -295,6 +295,14 @@ Phase 2 and the Phase 0 decisions can run in parallel with Phase 1; Phase 6 can 
 
 ---
 
+### Notes from building Phase 3
+
+- **Caching:** every content query is cached for an hour and tagged by table (`events`, `artists`, `tracks`, `articles`, `products`, `media`, `settings`). Phase 5's admin calls `revalidateTag()` on save for instant updates; the hourly refresh also picks up scheduled publishing.
+- **Deliberate differences from the prototype:** undated events show "TBA" (the prototype had a bug showing "· BA"); product tiles link to `/merch/[slug]`, which exists from Phase 6; "Request booking" links to `/booking?artist=…`, used by the Phase 4 form.
+- **Images** use the prototype's CSS background technique so the look is identical. Phase 7 should measure and, if needed, add responsive image sizes (Supabase image transformations or `next/image`).
+- **Fonts:** `next/font`'s metric-adjusted fallback is off, so symbols the fonts lack (→ ↗ ● ₾) render as in the prototype.
+- **Detail pages** use `instant = false`: navigation waits for the prerendered page rather than showing a loading placeholder the prototype never had.
+
 ## 13. Decisions needed from the team (Release 1)
 
 1. **Primary domain** — apex or `www`? (Recommend apex.)

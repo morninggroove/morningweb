@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import { PageShell, Pending } from "@/components/PageShell";
+import { PageShell } from "@/components/PageShell";
+import { JournalList } from "@/components/content/Lists";
 import { t } from "@/content/copy";
+import { getArticles } from "@/lib/content";
 
 export const metadata: Metadata = { title: t("journal") };
 
-export default function Page() {
+export default async function JournalPage() {
   return (
     <PageShell title={t("journal")}>
-      <Pending phase={3} />
+      <JournalList articles={await getArticles()} />
     </PageShell>
   );
 }

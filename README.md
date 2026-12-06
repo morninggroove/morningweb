@@ -10,7 +10,11 @@ The full roadmap is in [`docs/PLAN.md`](docs/PLAN.md).
 **Phase 1 (foundation) done:** app scaffold, the prototype's design system ported verbatim, self-hosted fonts,
 header, menu overlay, footer, homepage hero and About page, shells for every other page, tests and CI.
 **Phase 2 (database) done:** Supabase schema with access rules, image storage, demo content, database
-tests and generated types. Pages start reading from it in Phase 3; forms, admin and merch follow.
+tests and generated types.
+
+**Phase 3 (public pages) done:** full homepage, Events, Music (turntable, filters, search), Artists,
+Journal, and event / artist / story pages, all reading from Supabase and pixel-identical to the
+prototype. Forms (Phase 4), admin (Phase 5) and the shop pages (Phase 6) follow.
 
 ## Run locally
 
@@ -57,9 +61,10 @@ npm run build && npm test
 npm run db:test
 ```
 
-`npm test` runs Playwright on port 3200 against the production build. The visual tests open the
-prototype (`legacy/index.html`) and the new site side by side and fail if the header, menu, footer,
-About page or homepage hero differ by more than 0.2% of pixels at 375, 768 or 1440px.
+`npm test` runs Playwright on port 3200 against the production build and needs the local database
+with the demo seed (`npm run db:start`, `npm run db:reset`). The visual tests open the prototype
+(`legacy/index.html`, its demo data aligned to the seed) and the new site side by side and fail on
+any differing pixel, for every content page plus header, menu and footer, at 375, 768 and 1440px.
 First run: `npx playwright install chromium`.
 
 `npm run golden` saves full-page screenshots of every prototype page to `tests/golden/` as the visual
@@ -70,11 +75,12 @@ target for later phases (not committed; regenerate any time).
 | Path                   | What                                                                 |
 | ---------------------- | -------------------------------------------------------------------- |
 | `app/`                 | Routes, root layout, fonts                                           |
-| `components/`          | Header, Footer, Hero, Ring, MotionEffects, ...                       |
+| `components/`          | Header, Footer, Hero, homepage sections, cards, turntable, lists     |
 | `content/copy.ts`      | All English UI text, extracted from the prototype                    |
-| `lib/`                 | Navigation, site settings, cart helpers, Supabase clients and types  |
+| `lib/`                 | Cached content queries, Supabase clients and types, navigation, cart |
 | `supabase/`            | Config, migrations, demo seed, database tests                        |
 | `styles/prototype.css` | Design system, ported verbatim from the prototype. Change with care. |
+| `styles/additions.css` | The few styles the prototype didn't have (page fade)                 |
 | `legacy/index.html`    | The original single-file prototype, kept as the design reference     |
 | `docs/`                | Plan; `supabase-schema.sql` is the superseded v1 draft               |
 | `tests/`               | Playwright navigation and visual tests                               |

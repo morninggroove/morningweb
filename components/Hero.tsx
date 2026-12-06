@@ -15,7 +15,7 @@ export function Hero() {
       <div className="w hin">
         <div className="m">
           <span className="dot" />
-          Morning Groove · {t("tag")}
+          {`Morning Groove · ${t("tag")}`}
         </div>
         <h1 className="d hl2" aria-label={`${t("s1")} ${t("s2")}`}>
           <span className="l1" data-px="-.05" aria-hidden="true">

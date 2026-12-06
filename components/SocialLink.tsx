@@ -7,13 +7,13 @@ export function SocialLink({ name, url }: { name: string; url: string }) {
   if (href) {
     return (
       <a href={href} target="_blank" rel="noopener">
-        {name} ↗
+        {`${name} ↗`}
       </a>
     );
   }
   return (
     <span className="phl" title={t("soon")}>
-      {name} · {t("soon")}
+      {`${name} · ${t("soon")}`}
     </span>
   );
 }
