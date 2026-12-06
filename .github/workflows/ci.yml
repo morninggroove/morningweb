@@ -29,3 +29,25 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Database, auth, API and storage only; the dashboard and logging services aren't needed here.
+      - run: npx supabase start -x studio,realtime,mailpit,logflare,vector,imgproxy,edge-runtime,supavisor
+      - name: Migrations and seed apply cleanly
+        run: npx supabase db reset
+      - name: Lint database functions
+        run: npx supabase db lint --level error
+      - name: Access rules and constraints
+        run: npx supabase test db
+      - name: Generated types are up to date
+        run: |
+          npx supabase gen types typescript --local > /tmp/database.types.ts
+          diff -u lib/supabase/database.types.ts /tmp/database.types.ts

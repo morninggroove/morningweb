@@ -1,3 +1,4 @@
+-- SUPERSEDED by supabase/migrations/20261206120000_schema_v2.sql. Kept for reference only; do not run.
 -- Morning Groove · Supabase schema v1 (Postgres)
 -- Run in the Supabase SQL editor. Public reads published content only; only admins write.
 
