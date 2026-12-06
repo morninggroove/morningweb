@@ -14,6 +14,10 @@ const PAGES = [
   "/events/morning-groove-sessions",
   "/artists/artist-one",
   "/journal/in-conversation-with-artist-one",
+  "/merch",
+  "/merch/logo-tee",
+  "/cart",
+  "/checkout",
 ];
 
 // Pages may still be cached from an earlier run: refresh them from the current database, then

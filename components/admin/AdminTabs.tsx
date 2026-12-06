@@ -11,6 +11,7 @@ export const ADMIN_TABS = [
   ["/admin/partners", "Partners"],
   ["/admin/products", "Products"],
   ["/admin/settings", "Settings"],
+  ["/admin/inbox/orders", "Orders"],
   ["/admin/inbox/messages", "Messages"],
   ["/admin/inbox/bookings", "Bookings"],
   ["/admin/inbox/subscribers", "Subscribers"],

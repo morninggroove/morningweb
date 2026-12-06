@@ -50,3 +50,12 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
   }
   return out;
 }
+
+export const checkoutSchema = z.object({
+  name: required(120),
+  email,
+  phone: required(40),
+  address: required(300),
+  city: required(120),
+  country: required(120),
+});

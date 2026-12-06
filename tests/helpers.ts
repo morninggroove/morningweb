@@ -62,8 +62,15 @@ export async function openLegacySeeded(page: Page, hash: string) {
       String(s || "TBA").replace(/T(?=\d\d:)/, " · ");
     w.DEMO.music.forEach((m) => (m.youtube = "https://www.youtube.com/"));
     // The prototype's booking note described itself as a prototype; the site has the real note.
-    (w as unknown as { T: { en: Record<string, string> } }).T.en.b_note =
-      "We reply to every inquiry by email.";
+    // Prototype notes rewritten for the real shop (no "demo items" / "prototype" wording).
+    Object.assign((w as unknown as { T: { en: Record<string, string> } }).T.en, {
+      b_note: "We reply to every inquiry by email.",
+      merch_intro:
+        "Official Morning Groove merchandise. Order online, and we confirm payment and delivery with you by email.",
+      demop: "Payment and delivery are arranged by email after you order.",
+      ck_note:
+        "No payment is taken online. After your order request we email you to confirm availability, payment and delivery.",
+    });
     w.render();
   });
   await page.addStyleTag({ content: ".note{display:none!important}" });

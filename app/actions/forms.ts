@@ -2,48 +2,19 @@
 
 import { randomUUID } from "node:crypto";
 import { after } from "next/server";
-import { t, type CopyKey } from "@/content/copy";
+import { t } from "@/content/copy";
 import { config } from "@/lib/config";
 import { bookingEmails, confirmSubscriptionEmail, contactEmails } from "@/lib/forms/emails";
-import { allowMailTo, allowSubmission, clientIp } from "@/lib/forms/limits";
-import { sendAll, sendMail, type Mail } from "@/lib/forms/mail";
+import { allowMailTo } from "@/lib/forms/limits";
+import { sendMail } from "@/lib/forms/mail";
 import { EVENT_TYPES, PURPOSES, type FormState } from "@/lib/forms/options";
 import { bookingSchema, contactSchema, fieldErrors, newsletterSchema } from "@/lib/forms/schemas";
-import { verifyHuman } from "@/lib/forms/turnstile";
+import { fail, guard, readForm, sendWithConfirmation } from "@/lib/forms/submit";
 import { adminClient } from "@/lib/supabase/admin";
 import { publicClient } from "@/lib/supabase/public";
 
 // Public form submissions. Every action: validate → spam check → rate limit → save → email.
 // Saving uses the secret key (visitors have no write access), only after all checks pass.
-
-type Raw = Record<string, string>;
-
-function readForm(formData: FormData, fields: string[]): Raw {
-  return Object.fromEntries(fields.map((f) => [f, String(formData.get(f) ?? "")]));
-}
-
-const fail = (message: CopyKey, values: Raw, errors?: Record<string, string>): FormState => ({
-  ok: false,
-  message: t(message),
-  values,
-  fieldErrors:
-    errors && Object.fromEntries(Object.entries(errors).map(([k, v]) => [k, t(v as CopyKey)])),
-});
-
-// Turnstile (issued for this site and this form) + per-visitor rate limit.
-// Returns an error state, or null to continue.
-async function guard(form: string, formData: FormData, values: Raw): Promise<FormState | null> {
-  const ip = await clientIp();
-  const token = String(formData.get("cf-turnstile-response") ?? "");
-  if (!(await verifyHuman(token, ip, form))) return fail("err_human", values);
-  return (await allowSubmission(form, ip)) ? null : fail("err_rate", values);
-}
-
-// The team notification always goes; the confirmation to the (unverified) sender only while
-// that address is under its hourly limit.
-async function sendWithConfirmation(team: Mail, confirmation: Mail) {
-  await sendAll((await allowMailTo(confirmation.to)) ? [team, confirmation] : [team]);
-}
 
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = readForm(formData, ["name", "email", "purpose", "message"]);

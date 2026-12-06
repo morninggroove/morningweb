@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { deleteInboxItem, setInboxStatus, unsubscribe } from "@/app/admin/inbox-actions";
 
 export function InboxActions({
@@ -11,6 +11,7 @@ export function InboxActions({
   statuses,
   label,
   canUnsubscribe,
+  canDelete = true,
 }: {
   kind: string;
   id: string;
@@ -18,12 +19,14 @@ export function InboxActions({
   statuses: readonly string[];
   label: string;
   canUnsubscribe?: boolean;
+  canDelete?: boolean;
 }) {
   const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const run = (fn: () => Promise<void>) =>
+  const run = (fn: () => Promise<string | null | void>) =>
     start(async () => {
-      await fn();
+      setError((await fn()) ?? null);
       router.refresh();
     });
   return (
@@ -38,7 +41,17 @@ export function InboxActions({
           <select
             value={status}
             disabled={pending}
-            onChange={(e) => run(() => setInboxStatus(kind, id, e.target.value))}
+            onChange={(e) => {
+              const next = e.target.value;
+              if (
+                next === "cancelled" &&
+                !confirm(`Cancel ${label}? Its items go back in stock. This cannot be undone.`)
+              ) {
+                e.target.value = status ?? "";
+                return;
+              }
+              run(() => setInboxStatus(kind, id, next));
+            }}
             style={{
               background: "#161513",
               color: "var(--bone)",
@@ -59,16 +72,23 @@ export function InboxActions({
           Unsubscribe
         </button>
       ) : null}
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => {
-          if (confirm(`Delete ${label} for good? This cannot be undone.`))
-            run(() => deleteInboxItem(kind, id));
-        }}
-      >
-        Delete
-      </button>
+      {canDelete ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            if (confirm(`Delete ${label} for good? This cannot be undone.`))
+              run(() => deleteInboxItem(kind, id));
+          }}
+        >
+          Delete
+        </button>
+      ) : null}
+      {error ? (
+        <span className="fe" role="alert">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

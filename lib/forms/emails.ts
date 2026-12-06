@@ -112,3 +112,57 @@ export function confirmSubscriptionEmail(email: string, link: string): Mail {
     ),
   };
 }
+
+export type OrderLine = { title: string; options: string; qty: number; lineTotal: string };
+
+const orderTable = (lines: OrderLine[], total: string): [string, string][] => [
+  ...lines.map((l): [string, string] => [
+    `${l.qty} × ${l.title}${l.options ? ` (${l.options})` : ""}`,
+    l.lineTotal,
+  ]),
+  ["Total", total],
+];
+
+export function orderEmails(
+  order: { ref: string; total: string; lines: OrderLine[] },
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+    address: string;
+    city: string;
+    country: string;
+  },
+  to: string,
+): Mail[] {
+  const customerRows: [string, string][] = [
+    ["Name", customer.name],
+    ["Email", customer.email],
+    ["Phone", customer.phone],
+    ["Address", customer.address],
+    ["City", customer.city],
+    ["Country", customer.country],
+  ];
+  const items = orderTable(order.lines, order.total);
+  const intro = `We received your order request ${order.ref}. No payment has been taken. We will email you to confirm availability, payment and delivery.`;
+  return [
+    {
+      to,
+      replyTo: customer.email,
+      subject: `Order request ${order.ref} from ${customer.name}`,
+      text: `${textTable(customerRows)}\n\n${textTable(items)}\n\nOpen the admin to confirm or cancel it.`,
+      html: layout(
+        `Order request ${order.ref}`,
+        table(customerRows) + table(items) + p("Open the admin to confirm or cancel it."),
+      ),
+    },
+    // Only the order number, the items from our catalogue and the total: nothing the customer
+    // typed is sent to the (unverified) address.
+    {
+      to: customer.email,
+      subject: `Morning Groove order request ${order.ref}`,
+      text: `${intro}\n\n${textTable(items)}`,
+      html: layout("Order request received", p(intro) + table(items)),
+    },
+  ];
+}

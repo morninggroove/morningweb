@@ -210,6 +210,16 @@ const additions = {
   sub_invalid: "This confirmation link is invalid or has already been used.",
   err_human: "Please wait a moment for the security check, then try again.",
   err_rate: "Too many attempts. Please wait a few minutes and try again.",
+  merch_intro:
+    "Official Morning Groove merchandise. Order online, and we confirm payment and delivery with you by email.",
+  demop: "Payment and delivery are arranged by email after you order.",
+  ck_note:
+    "No payment is taken online. After your order request we email you to confirm availability, payment and delivery.",
+  ck_ok: "Order request {n} received. We will email you to confirm payment and delivery.",
+  ck_many: "Orders are limited to 20 items. For a larger order, please contact us.",
+  ck_unavail: "Some items in your cart are no longer available. Remove them and try again.",
+  ck_short:
+    "Sorry, {item} is no longer available in that quantity. Lower the quantity and try again.",
 } as const;
 
 export const copy = { ...prototype, ...additions } as const;
