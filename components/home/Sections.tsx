@@ -3,7 +3,7 @@ import { t, type CopyKey } from "@/content/copy";
 import type { Article, Artist, EventItem, Product, Settings, Track } from "@/lib/content";
 import { Glyph } from "../content/Glyph";
 import { Headline } from "../content/Headline";
-import { NewsletterForm } from "../content/NewsletterForm";
+import { NewsletterForm } from "../forms/NewsletterForm";
 import { Poster } from "../content/Poster";
 import { ArtistTile, JournalTile, MusicTile, ProductTile } from "../content/Tiles";
 import { Turntable } from "../content/Turntable";

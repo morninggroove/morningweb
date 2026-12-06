@@ -55,6 +55,9 @@ export async function openLegacySeeded(page: Page, hash: string) {
     (w as unknown as { fd: (s: string) => string }).fd = (s) =>
       String(s || "TBA").replace(/T(?=\d\d:)/, " · ");
     w.DEMO.music.forEach((m) => (m.youtube = "https://www.youtube.com/"));
+    // The prototype's booking note described itself as a prototype; the site has the real note.
+    (w as unknown as { T: { en: Record<string, string> } }).T.en.b_note =
+      "We reply to every inquiry by email.";
     w.render();
   });
   await page.addStyleTag({ content: ".note{display:none!important}" });

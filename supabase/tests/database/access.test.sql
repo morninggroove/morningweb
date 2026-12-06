@@ -2,7 +2,7 @@
 -- Runs against the seeded local database inside a transaction that is rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(42);
+select plan(43);
 
 -- ───────── Fixtures (created as the table owner, so RLS does not apply here) ─────────
 insert into auth.users (id, email, aud, role) values
@@ -86,7 +86,8 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000a1", "role": "authenticated"}';
 
 select is((select count(*)::int from public.artists where slug = 't-draft'), 1, 'editor: sees drafts');
-select is((select count(*)::int from public.messages), 1, 'editor: reads inbox');
+select is((select count(*)::int from public.messages where email = 'ana@example.com' and message = 'Hello'), 1,
+  'editor: reads inbox');
 select is((select count(*)::int from public.admins), 1, 'editor: sees editor list');
 select lives_ok($$ insert into public.artists (slug, name) values ('t-new', 'New Artist') $$, 'editor: creates content');
 select lives_ok($$ update public.orders set status = 'confirmed' where id = '00000000-0000-0000-0000-0000000000c1' $$,
@@ -104,6 +105,8 @@ select throws_ok($$ insert into public.artists (slug, name, status) values ('t-s
   'scheduled content needs publish_at');
 select throws_ok($$ insert into public.subscribers (email) values ('Upper@Example.com') $$, '23514', null,
   'subscriber emails stored lowercase');
+select throws_ok($$ insert into public.subscribers (email) values ('support<a@evil.com>') $$, '23514', null,
+  'email addresses cannot carry a display name or brackets');
 select is((select total_gel from public.orders where id = '00000000-0000-0000-0000-0000000000c1'), 65.00::numeric,
   'order total = subtotal + shipping');
 select is((select public from storage.buckets where id = 'media'), true, 'media bucket exists and is public');

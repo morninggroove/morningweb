@@ -14,6 +14,9 @@ const PAGES = [
   { name: "event", route: "/events/morning-groove-sessions", hash: "event-demo-sessions" },
   { name: "artist", route: "/artists/artist-one", hash: "artist-demo-one" },
   { name: "story", route: "/journal/in-conversation-with-artist-one", hash: "story-demo-a1" },
+  { name: "booking", route: "/booking", hash: "booking" },
+  { name: "partners", route: "/partners", hash: "partners" },
+  { name: "contact", route: "/contact", hash: "contact" },
 ] as const;
 
 for (const vp of WIDTHS) {
